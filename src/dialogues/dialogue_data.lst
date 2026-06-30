@@ -1,0 +1,158 @@
+                                      1 ;--------------------------------------------------------
+                                      2 ; File Created by SDCC : free open source ISO C Compiler
+                                      3 ; Version 4.5.1 #15267 (Mac OS X x86_64)
+                                      4 ;--------------------------------------------------------
+                                      5 	.module dialogue_data
+                                      6 	
+                                      7 ;--------------------------------------------------------
+                                      8 ; Public variables in this module
+                                      9 ;--------------------------------------------------------
+                                     10 	.globl _dialogue_get_text
+                                     11 ;--------------------------------------------------------
+                                     12 ; special function registers
+                                     13 ;--------------------------------------------------------
+                                     14 	.area _HRAM
+                                     15 ;--------------------------------------------------------
+                                     16 ; ram data
+                                     17 ;--------------------------------------------------------
+                                     18 	.area _DATA
+                                     19 ;--------------------------------------------------------
+                                     20 ; ram data
+                                     21 ;--------------------------------------------------------
+                                     22 	.area _INITIALIZED
+                                     23 ;--------------------------------------------------------
+                                     24 ; absolute external ram data
+                                     25 ;--------------------------------------------------------
+                                     26 	.area _DABS (ABS)
+                                     27 ;--------------------------------------------------------
+                                     28 ; global & static initialisations
+                                     29 ;--------------------------------------------------------
+                                     30 	.area _HOME
+                                     31 	.area _GSINIT
+                                     32 	.area _GSFINAL
+                                     33 	.area _GSINIT
+                                     34 ;--------------------------------------------------------
+                                     35 ; Home
+                                     36 ;--------------------------------------------------------
+                                     37 	.area _HOME
+                                     38 	.area _HOME
+                                     39 ;--------------------------------------------------------
+                                     40 ; code
+                                     41 ;--------------------------------------------------------
+                                     42 	.area _CODE
+                                     43 ;src/dialogues/dialogue_data.c:23: const char *dialogue_get_text(uint8_t dialogue_id) {
+                                     44 ;	---------------------------------
+                                     45 ; Function dialogue_get_text
+                                     46 ; ---------------------------------
+    00000000                         47 _dialogue_get_text::
+                                     48 ;src/dialogues/dialogue_data.c:24: if (dialogue_id >= DLG_COUNT) return "";
+    00000000 4F               [ 4]   49 	ld	c, a
+    00000001 D6 08            [ 8]   50 	sub	a, #0x08
+    00000003 38 04            [12]   51 	jr	C, 00102$
+    00000005 01rC3r01         [12]   52 	ld	bc, #___str_0
+    00000008 C9               [16]   53 	ret
+    00000009                         54 00102$:
+                                     55 ;src/dialogues/dialogue_data.c:25: return dialogues[dialogue_id];
+    00000009 AF               [ 4]   56 	xor	a, a
+    0000000A 69               [ 4]   57 	ld	l, c
+    0000000B 67               [ 4]   58 	ld	h, a
+    0000000C 29               [ 8]   59 	add	hl, hl
+    0000000D 11rB3r01         [12]   60 	ld	de, #_dialogues
+    00000010 19               [ 8]   61 	add	hl, de
+    00000011 2A               [ 8]   62 	ld	a, (hl+)
+    00000012 4F               [ 4]   63 	ld	c, a
+    00000013 46               [ 8]   64 	ld	b, (hl)
+                                     65 ;src/dialogues/dialogue_data.c:26: }
+    00000014 C9               [16]   66 	ret
+    00000015                         67 _text_elder:
+    00000015 41 6E 63 69 61 6E 6F    68 	.ascii "Anciano: La aldea ya respira. Luego vendran mazmorras."
+             3A 20 4C 61 20 61 6C
+             64 65 61 20 79 61 20
+             72 65 73 70 69 72 61
+             2E 20 4C 75 65 67 6F
+             20 76 65 6E 64 72 61
+             6E 20 6D 61 7A 6D 6F
+             72 72 61 73 2E
+    0000004B 00                      69 	.db 0x00
+    0000004C                         70 _text_merchant:
+    0000004C 43 6F 6D 65 72 63 69    71 	.ascii "Comerciante: Mis cajas seran una tienda cuando haya inventar"
+             61 6E 74 65 3A 20 4D
+             69 73 20 63 61 6A 61
+             73 20 73 65 72 61 6E
+             20 75 6E 61 20 74 69
+             65 6E 64 61 20 63 75
+             61 6E 64 6F 20 68 61
+             79 61 20 69 6E 76 65
+             6E 74 61 72
+    00000088 69 6F 2E                72 	.ascii "io."
+    0000008B 00                      73 	.db 0x00
+    0000008C                         74 _text_child:
+    0000008C 4E 69 6E 6F 3A 20 50    75 	.ascii "Nino: Puedo patrullar. Pequeno, pero con futuro."
+             75 65 64 6F 20 70 61
+             74 72 75 6C 6C 61 72
+             2E 20 50 65 71 75 65
+             6E 6F 2C 20 70 65 72
+             6F 20 63 6F 6E 20 66
+             75 74 75 72 6F 2E
+    000000BC 00                      76 	.db 0x00
+    000000BD                         77 _text_villager:
+    000000BD 41 6C 64 65 61 6E 6F    78 	.ascii "Aldeano: Las puertas no saben de casas, solo de destinos."
+             3A 20 4C 61 73 20 70
+             75 65 72 74 61 73 20
+             6E 6F 20 73 61 62 65
+             6E 20 64 65 20 63 61
+             73 61 73 2C 20 73 6F
+             6C 6F 20 64 65 20 64
+             65 73 74 69 6E 6F 73
+             2E
+    000000F6 00                      79 	.db 0x00
+    000000F7                         80 _text_sign_welcome:
+    000000F7 43 61 72 74 65 6C 3A    81 	.ascii "Cartel: Aldea Brisa. Prototipo RPG GBC."
+             20 41 6C 64 65 61 20
+             42 72 69 73 61 2E 20
+             50 72 6F 74 6F 74 69
+             70 6F 20 52 50 47 20
+             47 42 43 2E
+    0000011E 00                      82 	.db 0x00
+    0000011F                         83 _text_sign_empty:
+    0000011F 43 61 72 74 65 6C 3A    84 	.ascii "Cartel: Terreno reservado para futuras expansiones."
+             20 54 65 72 72 65 6E
+             6F 20 72 65 73 65 72
+             76 61 64 6F 20 70 61
+             72 61 20 66 75 74 75
+             72 61 73 20 65 78 70
+             61 6E 73 69 6F 6E 65
+             73 2E
+    00000152 00                      85 	.db 0x00
+    00000153                         86 _text_house_owner:
+    00000153 56 65 63 69 6E 6F 3A    87 	.ascii "Vecino: Este interior es otro mapa independiente."
+             20 45 73 74 65 20 69
+             6E 74 65 72 69 6F 72
+             20 65 73 20 6F 74 72
+             6F 20 6D 61 70 61 20
+             69 6E 64 65 70 65 6E
+             64 69 65 6E 74 65 2E
+    00000184 00                      88 	.db 0x00
+    00000185                         89 _text_table:
+    00000185 4D 65 73 61 3A 20 55    90 	.ascii "Mesa: Un mueble temporal con colision propia."
+             6E 20 6D 75 65 62 6C
+             65 20 74 65 6D 70 6F
+             72 61 6C 20 63 6F 6E
+             20 63 6F 6C 69 73 69
+             6F 6E 20 70 72 6F 70
+             69 61 2E
+    000001B2 00                      91 	.db 0x00
+    000001B3                         92 _dialogues:
+    000001B3r15r00                   93 	.dw _text_elder
+    000001B5r4Cr00                   94 	.dw _text_merchant
+    000001B7r8Cr00                   95 	.dw _text_child
+    000001B9rBDr00                   96 	.dw _text_villager
+    000001BBrF7r00                   97 	.dw _text_sign_welcome
+    000001BDr1Fr01                   98 	.dw _text_sign_empty
+    000001BFr53r01                   99 	.dw _text_house_owner
+    000001C1r85r01                  100 	.dw _text_table
+    000001C3                        101 ___str_0:
+    000001C3 00                     102 	.db 0x00
+                                    103 	.area _CODE
+                                    104 	.area _INITIALIZER
+                                    105 	.area _CABS (ABS)

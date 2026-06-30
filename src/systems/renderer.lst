@@ -1,0 +1,815 @@
+                                      1 ;--------------------------------------------------------
+                                      2 ; File Created by SDCC : free open source ISO C Compiler
+                                      3 ; Version 4.5.1 #15267 (Mac OS X x86_64)
+                                      4 ;--------------------------------------------------------
+                                      5 	.module renderer
+                                      6 	
+                                      7 ;--------------------------------------------------------
+                                      8 ; Public variables in this module
+                                      9 ;--------------------------------------------------------
+                                     10 	.globl _dialogue_ui_tile_for_char
+                                     11 	.globl _set_win_tiles
+                                     12 	.globl _set_bkg_tiles
+                                     13 	.globl _renderer_init
+                                     14 	.globl _renderer_draw_map
+                                     15 	.globl _renderer_set_camera
+                                     16 	.globl _renderer_draw_player
+                                     17 	.globl _renderer_draw_npc
+                                     18 	.globl _renderer_hide_unused_sprites
+                                     19 	.globl _renderer_show_dialog_box
+                                     20 	.globl _renderer_hide_dialog_box
+                                     21 	.globl _renderer_draw_dialog_text
+                                     22 ;--------------------------------------------------------
+                                     23 ; special function registers
+                                     24 ;--------------------------------------------------------
+                                     25 	.area _HRAM
+                                     26 ;--------------------------------------------------------
+                                     27 ; ram data
+                                     28 ;--------------------------------------------------------
+                                     29 	.area _DATA
+                                     30 ;--------------------------------------------------------
+                                     31 ; ram data
+                                     32 ;--------------------------------------------------------
+                                     33 	.area _INITIALIZED
+                                     34 ;--------------------------------------------------------
+                                     35 ; absolute external ram data
+                                     36 ;--------------------------------------------------------
+                                     37 	.area _DABS (ABS)
+                                     38 ;--------------------------------------------------------
+                                     39 ; global & static initialisations
+                                     40 ;--------------------------------------------------------
+                                     41 	.area _HOME
+                                     42 	.area _GSINIT
+                                     43 	.area _GSFINAL
+                                     44 	.area _GSINIT
+                                     45 ;--------------------------------------------------------
+                                     46 ; Home
+                                     47 ;--------------------------------------------------------
+                                     48 	.area _HOME
+                                     49 	.area _HOME
+                                     50 ;--------------------------------------------------------
+                                     51 ; code
+                                     52 ;--------------------------------------------------------
+                                     53 	.area _CODE
+                                     54 ;src/systems/renderer.c:12: void renderer_init(void) {
+                                     55 ;	---------------------------------
+                                     56 ; Function renderer_init
+                                     57 ; ---------------------------------
+    00000000                         58 _renderer_init::
+                                     59 ;src/systems/renderer.c:13: SPRITES_8x16;
+    00000000 F0r00            [12]   60 	ldh	a, (_LCDC_REG + 0)
+    00000002 F6 04            [ 8]   61 	or	a, #0x04
+    00000004 E0r00            [12]   62 	ldh	(_LCDC_REG + 0), a
+                                     63 ;src/systems/renderer.c:14: HIDE_WIN;
+    00000006 F0r00            [12]   64 	ldh	a, (_LCDC_REG + 0)
+    00000008 E6 DF            [ 8]   65 	and	a, #0xdf
+    0000000A E0r00            [12]   66 	ldh	(_LCDC_REG + 0), a
+                                     67 ;src/systems/renderer.c:15: SHOW_BKG;
+    0000000C F0r00            [12]   68 	ldh	a, (_LCDC_REG + 0)
+    0000000E F6 01            [ 8]   69 	or	a, #0x01
+    00000010 E0r00            [12]   70 	ldh	(_LCDC_REG + 0), a
+                                     71 ;src/systems/renderer.c:16: SHOW_SPRITES;
+    00000012 F0r00            [12]   72 	ldh	a, (_LCDC_REG + 0)
+    00000014 F6 02            [ 8]   73 	or	a, #0x02
+    00000016 E0r00            [12]   74 	ldh	(_LCDC_REG + 0), a
+                                     75 ;src/systems/renderer.c:17: DISPLAY_ON;
+    00000018 F0r00            [12]   76 	ldh	a, (_LCDC_REG + 0)
+    0000001A F6 80            [ 8]   77 	or	a, #0x80
+    0000001C E0r00            [12]   78 	ldh	(_LCDC_REG + 0), a
+                                     79 ;src/systems/renderer.c:18: }
+    0000001E C9               [16]   80 	ret
+                                     81 ;src/systems/renderer.c:20: void renderer_draw_map(const MapDef *map, uint8_t cam_meta_x, uint8_t cam_meta_y) {
+                                     82 ;	---------------------------------
+                                     83 ; Function renderer_draw_map
+                                     84 ; ---------------------------------
+    0000001F                         85 _renderer_draw_map::
+    0000001F E8 F0            [16]   86 	add	sp, #-16
+    00000021 4B               [ 4]   87 	ld	c, e
+    00000022 42               [ 4]   88 	ld	b, d
+                                     89 ;src/systems/renderer.c:27: for (my = 0; my < 16u; ++my) {
+    00000023 21 05 00         [12]   90 	ld	hl, #0x0005
+    00000026 09               [ 8]   91 	add	hl, bc
+    00000027 E5               [16]   92 	push	hl
+    00000028 7D               [ 4]   93 	ld	a, l
+    00000029 F8 06            [12]   94 	ldhl	sp,	#6
+    0000002B 77               [ 8]   95 	ld	(hl), a
+    0000002C E1               [12]   96 	pop	hl
+    0000002D 7C               [ 4]   97 	ld	a, h
+    0000002E F8 05            [12]   98 	ldhl	sp,	#5
+    00000030 77               [ 8]   99 	ld	(hl), a
+    00000031 21 04 00         [12]  100 	ld	hl, #0x0004
+    00000034 09               [ 8]  101 	add	hl, bc
+    00000035 E5               [16]  102 	push	hl
+    00000036 7D               [ 4]  103 	ld	a, l
+    00000037 F8 08            [12]  104 	ldhl	sp,	#8
+    00000039 77               [ 8]  105 	ld	(hl), a
+    0000003A E1               [12]  106 	pop	hl
+    0000003B 7C               [ 4]  107 	ld	a, h
+    0000003C F8 07            [12]  108 	ldhl	sp,	#7
+    0000003E 22               [ 8]  109 	ld	(hl+), a
+    0000003F 03               [ 8]  110 	inc	bc
+    00000040 03               [ 8]  111 	inc	bc
+    00000041 03               [ 8]  112 	inc	bc
+    00000042 79               [ 4]  113 	ld	a, c
+    00000043 22               [ 8]  114 	ld	(hl+), a
+    00000044 70               [ 8]  115 	ld	(hl), b
+    00000045 F8 0E            [12]  116 	ldhl	sp,	#14
+    00000047 36 00            [12]  117 	ld	(hl), #0x00
+                                    118 ;src/systems/renderer.c:28: for (mx = 0; mx < 16u; ++mx) {
+    00000049                        119 00117$:
+    00000049 F8 0E            [12]  120 	ldhl	sp,	#14
+    0000004B 7E               [ 8]  121 	ld	a, (hl)
+    0000004C 87               [ 4]  122 	add	a, a
+    0000004D F8 0A            [12]  123 	ldhl	sp,	#10
+    0000004F 77               [ 8]  124 	ld	(hl), a
+    00000050 F8 0F            [12]  125 	ldhl	sp,	#15
+    00000052 36 00            [12]  126 	ld	(hl), #0x00
+    00000054                        127 00108$:
+                                    128 ;src/systems/renderer.c:29: uint8_t tile_id = MT_GRASS;
+    00000054 F8 0D            [12]  129 	ldhl	sp,	#13
+    00000056 36 00            [12]  130 	ld	(hl), #0x00
+                                    131 ;src/systems/renderer.c:32: if (mx < map->width && my < map->height) {
+    00000058 F8 08            [12]  132 	ldhl	sp,#8
+    0000005A 2A               [ 8]  133 	ld	a, (hl+)
+    0000005B 5F               [ 4]  134 	ld	e, a
+    0000005C 2A               [ 8]  135 	ld	a, (hl+)
+    0000005D 23               [ 8]  136 	inc	hl
+    0000005E 57               [ 4]  137 	ld	d, a
+    0000005F 1A               [ 8]  138 	ld	a, (de)
+    00000060 77               [ 8]  139 	ld	(hl), a
+    00000061 F8 0F            [12]  140 	ldhl	sp,	#15
+    00000063 7E               [ 8]  141 	ld	a, (hl)
+    00000064 F8 0B            [12]  142 	ldhl	sp,	#11
+    00000066 96               [ 8]  143 	sub	a, (hl)
+    00000067 30 38            [12]  144 	jr	NC, 00102$
+    00000069 F8 06            [12]  145 	ldhl	sp,#6
+    0000006B 2A               [ 8]  146 	ld	a, (hl+)
+    0000006C 5F               [ 4]  147 	ld	e, a
+    0000006D 56               [ 8]  148 	ld	d, (hl)
+    0000006E 1A               [ 8]  149 	ld	a, (de)
+    0000006F 4F               [ 4]  150 	ld	c, a
+    00000070 F8 0E            [12]  151 	ldhl	sp,	#14
+    00000072 7E               [ 8]  152 	ld	a, (hl)
+    00000073 91               [ 4]  153 	sub	a, c
+    00000074 30 2B            [12]  154 	jr	NC, 00102$
+                                    155 ;src/systems/renderer.c:33: tile_id = map->tiles[(uint16_t)my * map->width + mx];
+    00000076 F8 04            [12]  156 	ldhl	sp,#4
+    00000078 2A               [ 8]  157 	ld	a, (hl+)
+    00000079 5F               [ 4]  158 	ld	e, a
+    0000007A 56               [ 8]  159 	ld	d, (hl)
+    0000007B 1A               [ 8]  160 	ld	a, (de)
+    0000007C F8 0C            [12]  161 	ldhl	sp,	#12
+    0000007E 22               [ 8]  162 	ld	(hl+), a
+    0000007F 13               [ 8]  163 	inc	de
+    00000080 1A               [ 8]  164 	ld	a, (de)
+    00000081 22               [ 8]  165 	ld	(hl+), a
+    00000082 5E               [ 8]  166 	ld	e, (hl)
+    00000083 AF               [ 4]  167 	xor	a, a
+    00000084 F8 0B            [12]  168 	ldhl	sp,	#11
+    00000086 4E               [ 8]  169 	ld	c, (hl)
+    00000087 06 00            [ 8]  170 	ld	b, #0x00
+    00000089 57               [ 4]  171 	ld	d, a
+    0000008A CDr00r00         [24]  172 	call	__mulint
+    0000008D F8 0F            [12]  173 	ldhl	sp,	#15
+    0000008F 6E               [ 8]  174 	ld	l, (hl)
+    00000090 26 00            [ 8]  175 	ld	h, #0x00
+    00000092 09               [ 8]  176 	add	hl, bc
+    00000093 4D               [ 4]  177 	ld	c, l
+    00000094 44               [ 4]  178 	ld	b, h
+    00000095 F8 0C            [12]  179 	ldhl	sp,	#12
+    00000097 2A               [ 8]  180 	ld	a,	(hl+)
+    00000098 66               [ 8]  181 	ld	h, (hl)
+    00000099 6F               [ 4]  182 	ld	l, a
+    0000009A 09               [ 8]  183 	add	hl, bc
+    0000009B 4D               [ 4]  184 	ld	c, l
+    0000009C 44               [ 4]  185 	ld	b, h
+    0000009D 0A               [ 8]  186 	ld	a, (bc)
+    0000009E F8 0D            [12]  187 	ldhl	sp,	#13
+    000000A0 77               [ 8]  188 	ld	(hl), a
+    000000A1                        189 00102$:
+                                    190 ;src/systems/renderer.c:35: meta = &temp_metatiles[tile_id];
+    000000A1 F8 0D            [12]  191 	ldhl	sp,	#13
+    000000A3 4E               [ 8]  192 	ld	c, (hl)
+    000000A4 06 00            [ 8]  193 	ld	b, #0x00
+    000000A6 69               [ 4]  194 	ld	l, c
+    000000A7 60               [ 4]  195 	ld	h, b
+    000000A8 29               [ 8]  196 	add	hl, hl
+    000000A9 29               [ 8]  197 	add	hl, hl
+    000000AA 09               [ 8]  198 	add	hl, bc
+    000000AB 11r00r00         [12]  199 	ld	de, #_temp_metatiles
+    000000AE 19               [ 8]  200 	add	hl, de
+    000000AF 4D               [ 4]  201 	ld	c, l
+    000000B0 44               [ 4]  202 	ld	b, h
+                                    203 ;src/systems/renderer.c:36: tiles[0] = meta->tl;
+    000000B1 0A               [ 8]  204 	ld	a, (bc)
+    000000B2 F8 00            [12]  205 	ldhl	sp,	#0
+    000000B4 77               [ 8]  206 	ld	(hl), a
+                                    207 ;src/systems/renderer.c:37: tiles[1] = meta->tr;
+    000000B5 69               [ 4]  208 	ld	l, c
+    000000B6 60               [ 4]  209 	ld	h, b
+    000000B7 23               [ 8]  210 	inc	hl
+    000000B8 7E               [ 8]  211 	ld	a, (hl)
+    000000B9 F8 01            [12]  212 	ldhl	sp,	#1
+    000000BB 77               [ 8]  213 	ld	(hl), a
+                                    214 ;src/systems/renderer.c:38: tiles[2] = meta->bl;
+    000000BC 69               [ 4]  215 	ld	l, c
+    000000BD 60               [ 4]  216 	ld	h, b
+    000000BE 23               [ 8]  217 	inc	hl
+    000000BF 23               [ 8]  218 	inc	hl
+    000000C0 7E               [ 8]  219 	ld	a, (hl)
+    000000C1 F8 02            [12]  220 	ldhl	sp,	#2
+    000000C3 77               [ 8]  221 	ld	(hl), a
+                                    222 ;src/systems/renderer.c:39: tiles[3] = meta->br;
+    000000C4 69               [ 4]  223 	ld	l, c
+    000000C5 60               [ 4]  224 	ld	h, b
+    000000C6 23               [ 8]  225 	inc	hl
+    000000C7 23               [ 8]  226 	inc	hl
+    000000C8 23               [ 8]  227 	inc	hl
+    000000C9 7E               [ 8]  228 	ld	a, (hl)
+    000000CA F8 03            [12]  229 	ldhl	sp,	#3
+    000000CC 77               [ 8]  230 	ld	(hl), a
+                                    231 ;src/systems/renderer.c:41: set_bkg_tiles(mx * 2u, my * 2u, 2u, 2u, tiles);
+    000000CD F8 0F            [12]  232 	ldhl	sp,	#15
+    000000CF 3A               [ 8]  233 	ld	a, (hl-)
+    000000D0 2B               [ 8]  234 	dec	hl
+    000000D1 87               [ 4]  235 	add	a, a
+    000000D2 77               [ 8]  236 	ld	(hl), a
+    000000D3 21 00 00         [12]  237 	ld	hl, #0
+    000000D6 39               [ 8]  238 	add	hl, sp
+    000000D7 E5               [16]  239 	push	hl
+    000000D8 21 02 02         [12]  240 	ld	hl, #0x202
+    000000DB E5               [16]  241 	push	hl
+    000000DC F8 0E            [12]  242 	ldhl	sp,	#14
+    000000DE 7E               [ 8]  243 	ld	a, (hl)
+    000000DF F5               [16]  244 	push	af
+    000000E0 33               [ 8]  245 	inc	sp
+    000000E1 F8 12            [12]  246 	ldhl	sp,	#18
+    000000E3 7E               [ 8]  247 	ld	a, (hl)
+    000000E4 F5               [16]  248 	push	af
+    000000E5 33               [ 8]  249 	inc	sp
+    000000E6 CDr00r00         [24]  250 	call	_set_bkg_tiles
+    000000E9 E8 06            [16]  251 	add	sp, #6
+                                    252 ;src/systems/renderer.c:42: if (_cpu == CGB_TYPE) {
+    000000EB FAr00r00         [16]  253 	ld	a, (#__cpu)
+    000000EE D6 11            [ 8]  254 	sub	a, #0x11
+    000000F0 20 2D            [12]  255 	jr	NZ, 00109$
+                                    256 ;src/systems/renderer.c:43: VBK_REG = 1;
+    000000F2 3E 01            [ 8]  257 	ld	a, #0x01
+    000000F4 E0r00            [12]  258 	ldh	(_VBK_REG + 0), a
+                                    259 ;src/systems/renderer.c:44: tiles[0] = meta->palette;
+    000000F6 03               [ 8]  260 	inc	bc
+    000000F7 03               [ 8]  261 	inc	bc
+    000000F8 03               [ 8]  262 	inc	bc
+    000000F9 03               [ 8]  263 	inc	bc
+    000000FA 0A               [ 8]  264 	ld	a, (bc)
+    000000FB F8 00            [12]  265 	ldhl	sp,	#0
+                                    266 ;src/systems/renderer.c:45: tiles[1] = meta->palette;
+    000000FD 22               [ 8]  267 	ld	(hl+), a
+    000000FE 0A               [ 8]  268 	ld	a, (bc)
+                                    269 ;src/systems/renderer.c:46: tiles[2] = meta->palette;
+    000000FF 22               [ 8]  270 	ld	(hl+), a
+    00000100 0A               [ 8]  271 	ld	a, (bc)
+                                    272 ;src/systems/renderer.c:47: tiles[3] = meta->palette;
+    00000101 22               [ 8]  273 	ld	(hl+), a
+    00000102 0A               [ 8]  274 	ld	a, (bc)
+    00000103 77               [ 8]  275 	ld	(hl), a
+                                    276 ;src/systems/renderer.c:48: set_bkg_tiles(mx * 2u, my * 2u, 2u, 2u, tiles);
+    00000104 21 00 00         [12]  277 	ld	hl, #0
+    00000107 39               [ 8]  278 	add	hl, sp
+    00000108 E5               [16]  279 	push	hl
+    00000109 21 02 02         [12]  280 	ld	hl, #0x202
+    0000010C E5               [16]  281 	push	hl
+    0000010D F8 0E            [12]  282 	ldhl	sp,	#14
+    0000010F 7E               [ 8]  283 	ld	a, (hl)
+    00000110 F5               [16]  284 	push	af
+    00000111 33               [ 8]  285 	inc	sp
+    00000112 F8 12            [12]  286 	ldhl	sp,	#18
+    00000114 7E               [ 8]  287 	ld	a, (hl)
+    00000115 F5               [16]  288 	push	af
+    00000116 33               [ 8]  289 	inc	sp
+    00000117 CDr00r00         [24]  290 	call	_set_bkg_tiles
+    0000011A E8 06            [16]  291 	add	sp, #6
+                                    292 ;src/systems/renderer.c:49: VBK_REG = 0;
+    0000011C AF               [ 4]  293 	xor	a, a
+    0000011D E0r00            [12]  294 	ldh	(_VBK_REG + 0), a
+    0000011F                        295 00109$:
+                                    296 ;src/systems/renderer.c:28: for (mx = 0; mx < 16u; ++mx) {
+    0000011F F8 0F            [12]  297 	ldhl	sp,	#15
+    00000121 34               [12]  298 	inc	(hl)
+    00000122 7E               [ 8]  299 	ld	a, (hl)
+    00000123 D6 10            [ 8]  300 	sub	a, #0x10
+    00000125 DAr54r00         [16]  301 	jp	C, 00108$
+                                    302 ;src/systems/renderer.c:27: for (my = 0; my < 16u; ++my) {
+    00000128 2B               [ 8]  303 	dec	hl
+    00000129 34               [12]  304 	inc	(hl)
+    0000012A 7E               [ 8]  305 	ld	a, (hl)
+    0000012B D6 10            [ 8]  306 	sub	a, #0x10
+    0000012D DAr49r00         [16]  307 	jp	C, 00117$
+                                    308 ;src/systems/renderer.c:53: }
+    00000130 E8 10            [16]  309 	add	sp, #16
+    00000132 E1               [12]  310 	pop	hl
+    00000133 33               [ 8]  311 	inc	sp
+    00000134 E9               [ 4]  312 	jp	(hl)
+                                    313 ;src/systems/renderer.c:55: void renderer_set_camera(uint8_t camera_x, uint8_t camera_y) {
+                                    314 ;	---------------------------------
+                                    315 ; Function renderer_set_camera
+                                    316 ; ---------------------------------
+    00000135                        317 _renderer_set_camera::
+    00000135 E0r00            [12]  318 	ldh	(_SCX_REG + 0), a
+    00000137 7B               [ 4]  319 	ld	a, e
+    00000138 E0r00            [12]  320 	ldh	(_SCY_REG + 0), a
+                                    321 ;src/systems/renderer.c:56: move_bkg(camera_x, camera_y);
+                                    322 ;src/systems/renderer.c:57: }
+    0000013A C9               [16]  323 	ret
+                                    324 ;src/systems/renderer.c:59: void renderer_draw_player(uint16_t world_x, uint16_t world_y, uint16_t camera_x, uint16_t camera_y, uint8_t frame) {
+                                    325 ;	---------------------------------
+                                    326 ; Function renderer_draw_player
+                                    327 ; ---------------------------------
+    0000013B                        328 _renderer_draw_player::
+    0000013B 79               [ 4]  329 	ld	a, c
+                                    330 ;src/systems/renderer.c:66: (uint8_t)(world_y - camera_y + 8u)
+    0000013C F8 04            [12]  331 	ldhl	sp,	#4
+    0000013E 4E               [ 8]  332 	ld	c, (hl)
+                                    333 ;src/systems/renderer.c:65: (uint8_t)(world_x - camera_x + 8u),
+    0000013F 2B               [ 8]  334 	dec	hl
+    00000140 2B               [ 8]  335 	dec	hl
+    00000141 91               [ 4]  336 	sub	a, c
+    00000142 C6 08            [ 8]  337 	add	a, #0x08
+    00000144 47               [ 4]  338 	ld	b, a
+    00000145 7B               [ 4]  339 	ld	a, e
+    00000146 4E               [ 8]  340 	ld	c, (hl)
+    00000147 91               [ 4]  341 	sub	a, c
+    00000148 C6 08            [ 8]  342 	add	a, #0x08
+    0000014A 4F               [ 4]  343 	ld	c, a
+                                    344 ;src/systems/renderer.c:61: red_player_metasprites[frame],
+    0000014B F8 06            [12]  345 	ldhl	sp,	#6
+    0000014D 5E               [ 8]  346 	ld	e, (hl)
+    0000014E 16 00            [ 8]  347 	ld	d, #0x00
+    00000150 6B               [ 4]  348 	ld	l, e
+    00000151 62               [ 4]  349 	ld	h, d
+    00000152 29               [ 8]  350 	add	hl, hl
+    00000153 11r00r00         [12]  351 	ld	de, #_red_player_metasprites
+    00000156 19               [ 8]  352 	add	hl, de
+    00000157 2A               [ 8]  353 	ld	a, (hl+)
+    00000158 6E               [ 8]  354 	ld	l, (hl)
+                                    355 ;/private/tmp/gbdk-check/gbdk/include/gb/metasprites.h:160: __current_metasprite = metasprite;
+    00000159 5F               [ 4]  356 	ld	e, a
+    0000015A 55               [ 4]  357 	ld	d, l
+    0000015B 21r00r00         [12]  358 	ld	hl, #___current_metasprite
+    0000015E 7B               [ 4]  359 	ld	a, e
+    0000015F 22               [ 8]  360 	ld	(hl+), a
+    00000160 72               [ 8]  361 	ld	(hl), d
+                                    362 ;/private/tmp/gbdk-check/gbdk/include/gb/metasprites.h:161: __current_base_tile = base_tile;
+                                    363 ;/private/tmp/gbdk-check/gbdk/include/gb/metasprites.h:162: __current_base_prop = base_prop;
+    00000161 AF               [ 4]  364 	xor	a, a
+    00000162 EAr00r00         [16]  365 	ld	(#___current_base_tile), a
+    00000165 EAr00r00         [16]  366 	ld	(#___current_base_prop),a
+                                    367 ;/private/tmp/gbdk-check/gbdk/include/gb/metasprites.h:163: return __move_metasprite(base_sprite, (y << 8) | (uint8_t)x);
+    00000168 50               [ 4]  368 	ld	d, b
+    00000169 59               [ 4]  369 	ld	e, c
+    0000016A AF               [ 4]  370 	xor	a, a
+    0000016B CDr00r00         [24]  371 	call	___move_metasprite
+                                    372 ;src/systems/renderer.c:67: );
+                                    373 ;src/systems/renderer.c:68: }
+    0000016E E1               [12]  374 	pop	hl
+    0000016F E8 05            [16]  375 	add	sp, #5
+    00000171 E9               [ 4]  376 	jp	(hl)
+                                    377 ;src/systems/renderer.c:70: void renderer_draw_npc(uint8_t sprite_id, uint16_t world_x, uint16_t world_y, uint16_t camera_x, uint16_t camera_y, uint8_t sprite_tile) {
+                                    378 ;	---------------------------------
+                                    379 ; Function renderer_draw_npc
+                                    380 ; ---------------------------------
+    00000172                        381 _renderer_draw_npc::
+    00000172 3B               [ 8]  382 	dec	sp
+    00000173 3B               [ 8]  383 	dec	sp
+    00000174 47               [ 4]  384 	ld	b, a
+    00000175 33               [ 8]  385 	inc	sp
+    00000176 33               [ 8]  386 	inc	sp
+    00000177 D5               [16]  387 	push	de
+                                    388 ;src/systems/renderer.c:71: set_sprite_tile(sprite_id, sprite_tile);
+    00000178 F8 0A            [12]  389 	ldhl	sp,	#10
+    0000017A 4E               [ 8]  390 	ld	c, (hl)
+                                    391 ;/private/tmp/gbdk-check/gbdk/include/gb/gb.h:1887: shadow_OAM[nb].tile=tile;
+    0000017B 68               [ 4]  392 	ld	l, b
+    0000017C 26 00            [ 8]  393 	ld	h, #0x00
+    0000017E 29               [ 8]  394 	add	hl, hl
+    0000017F 29               [ 8]  395 	add	hl, hl
+    00000180 5D               [ 4]  396 	ld	e, l
+    00000181 54               [ 4]  397 	ld	d, h
+    00000182 21r01r00         [12]  398 	ld	hl,#_shadow_OAM + 1
+    00000185 19               [ 8]  399 	add	hl,de
+    00000186 23               [ 8]  400 	inc	hl
+    00000187 71               [ 8]  401 	ld	(hl), c
+                                    402 ;/private/tmp/gbdk-check/gbdk/include/gb/gb.h:1946: shadow_OAM[nb].prop=prop;
+    00000188 21r01r00         [12]  403 	ld	hl,#_shadow_OAM + 1
+    0000018B 19               [ 8]  404 	add	hl,de
+    0000018C 23               [ 8]  405 	inc	hl
+    0000018D 23               [ 8]  406 	inc	hl
+    0000018E 36 01            [12]  407 	ld	(hl), #0x01
+                                    408 ;src/systems/renderer.c:73: move_sprite(sprite_id, (uint8_t)(world_x - camera_x + 8u), (uint8_t)(world_y - camera_y + 16u));
+    00000190 F8 04            [12]  409 	ldhl	sp,	#4
+    00000192 7E               [ 8]  410 	ld	a, (hl)
+    00000193 F8 08            [12]  411 	ldhl	sp,	#8
+    00000195 4E               [ 8]  412 	ld	c, (hl)
+    00000196 91               [ 4]  413 	sub	a, c
+    00000197 C6 10            [ 8]  414 	add	a, #0x10
+    00000199 47               [ 4]  415 	ld	b, a
+    0000019A F8 00            [12]  416 	ldhl	sp,	#0
+    0000019C 7E               [ 8]  417 	ld	a, (hl)
+    0000019D F8 06            [12]  418 	ldhl	sp,	#6
+    0000019F 4E               [ 8]  419 	ld	c, (hl)
+    000001A0 91               [ 4]  420 	sub	a, c
+    000001A1 C6 08            [ 8]  421 	add	a, #0x08
+    000001A3 4F               [ 4]  422 	ld	c, a
+                                    423 ;/private/tmp/gbdk-check/gbdk/include/gb/gb.h:1973: OAM_item_t * itm = &shadow_OAM[nb];
+    000001A4 21r00r00         [12]  424 	ld	hl, #_shadow_OAM
+    000001A7 19               [ 8]  425 	add	hl, de
+                                    426 ;/private/tmp/gbdk-check/gbdk/include/gb/gb.h:1974: itm->y=y, itm->x=x;
+    000001A8 70               [ 8]  427 	ld	(hl), b
+    000001A9 23               [ 8]  428 	inc	hl
+    000001AA 71               [ 8]  429 	ld	(hl), c
+                                    430 ;src/systems/renderer.c:73: move_sprite(sprite_id, (uint8_t)(world_x - camera_x + 8u), (uint8_t)(world_y - camera_y + 16u));
+                                    431 ;src/systems/renderer.c:74: }
+    000001AB 33               [ 8]  432 	inc	sp
+    000001AC 33               [ 8]  433 	inc	sp
+    000001AD E1               [12]  434 	pop	hl
+    000001AE E8 07            [16]  435 	add	sp, #7
+    000001B0 E9               [ 4]  436 	jp	(hl)
+                                    437 ;src/systems/renderer.c:76: void renderer_hide_unused_sprites(uint8_t first_sprite) {
+                                    438 ;	---------------------------------
+                                    439 ; Function renderer_hide_unused_sprites
+                                    440 ; ---------------------------------
+    000001B1                        441 _renderer_hide_unused_sprites::
+    000001B1 4F               [ 4]  442 	ld	c, a
+                                    443 ;src/systems/renderer.c:78: for (i = first_sprite; i != 40u; ++i) {
+    000001B2                        444 00104$:
+    000001B2 79               [ 4]  445 	ld	a, c
+    000001B3 D6 28            [ 8]  446 	sub	a, #0x28
+    000001B5 C8               [20]  447 	ret	Z
+                                    448 ;/private/tmp/gbdk-check/gbdk/include/gb/gb.h:1973: OAM_item_t * itm = &shadow_OAM[nb];
+    000001B6 11r00r00         [12]  449 	ld	de, #_shadow_OAM+0
+    000001B9 69               [ 4]  450 	ld	l, c
+    000001BA AF               [ 4]  451 	xor	a, a
+    000001BB 67               [ 4]  452 	ld	h, a
+    000001BC 29               [ 8]  453 	add	hl, hl
+    000001BD 29               [ 8]  454 	add	hl, hl
+    000001BE 19               [ 8]  455 	add	hl, de
+                                    456 ;/private/tmp/gbdk-check/gbdk/include/gb/gb.h:1974: itm->y=y, itm->x=x;
+    000001BF AF               [ 4]  457 	xor	a, a
+    000001C0 22               [ 8]  458 	ld	(hl+), a
+    000001C1 77               [ 8]  459 	ld	(hl), a
+                                    460 ;src/systems/renderer.c:78: for (i = first_sprite; i != 40u; ++i) {
+    000001C2 0C               [ 4]  461 	inc	c
+                                    462 ;src/systems/renderer.c:81: }
+    000001C3 18 ED            [12]  463 	jr	00104$
+                                    464 ;src/systems/renderer.c:83: void renderer_show_dialog_box(void) {
+                                    465 ;	---------------------------------
+                                    466 ; Function renderer_show_dialog_box
+                                    467 ; ---------------------------------
+    000001C5                        468 _renderer_show_dialog_box::
+    000001C5 E8 FD            [16]  469 	add	sp, #-3
+                                    470 ;src/systems/renderer.c:87: uint8_t attr = DIALOGUE_PALETTE;
+    000001C7 F8 01            [12]  471 	ldhl	sp,	#1
+    000001C9 36 07            [12]  472 	ld	(hl), #0x07
+                                    473 ;src/systems/renderer.c:89: for (y = 0u; y != 5u; ++y) {
+    000001CB 0E 00            [ 8]  474 	ld	c, #0x00
+                                    475 ;src/systems/renderer.c:90: for (x = 0u; x != 20u; ++x) {
+    000001CD                        476 00147$:
+    000001CD 79               [ 4]  477 	ld	a, c
+    000001CE D6 04            [ 8]  478 	sub	a, #0x04
+    000001D0 3E 01            [ 8]  479 	ld	a, #0x01
+    000001D2 28 01            [12]  480 	jr	Z, 00244$
+    000001D4 AF               [ 4]  481 	xor	a, a
+    000001D5                        482 00244$:
+    000001D5 F8 02            [12]  483 	ldhl	sp,	#2
+    000001D7 77               [ 8]  484 	ld	(hl), a
+    000001D8 06 00            [ 8]  485 	ld	b, #0x00
+    000001DA                        486 00130$:
+                                    487 ;src/systems/renderer.c:91: if (y == 0u && x == 0u) tile = DIALOGUE_TILE_TL;
+    000001DA 79               [ 4]  488 	ld	a, c
+    000001DB B7               [ 4]  489 	or	a, a
+    000001DC 20 09            [12]  490 	jr	NZ, 00122$
+    000001DE B0               [ 4]  491 	or	a, b
+    000001DF 20 06            [12]  492 	jr	NZ, 00122$
+    000001E1 F8 00            [12]  493 	ldhl	sp,	#0
+    000001E3 36 41            [12]  494 	ld	(hl), #0x41
+    000001E5 18 58            [12]  495 	jr	00123$
+    000001E7                        496 00122$:
+                                    497 ;src/systems/renderer.c:92: else if (y == 0u && x == 19u) tile = DIALOGUE_TILE_TR;
+    000001E7 78               [ 4]  498 	ld	a, b
+    000001E8 D6 13            [ 8]  499 	sub	a, #0x13
+    000001EA 3E 01            [ 8]  500 	ld	a, #0x01
+    000001EC 28 01            [12]  501 	jr	Z, 00246$
+    000001EE AF               [ 4]  502 	xor	a, a
+    000001EF                        503 00246$:
+    000001EF 5F               [ 4]  504 	ld	e, a
+    000001F0 79               [ 4]  505 	ld	a, c
+    000001F1 B7               [ 4]  506 	or	a, a
+    000001F2 20 09            [12]  507 	jr	NZ, 00118$
+    000001F4 B3               [ 4]  508 	or	a, e
+    000001F5 28 06            [12]  509 	jr	Z, 00118$
+    000001F7 F8 00            [12]  510 	ldhl	sp,	#0
+    000001F9 36 42            [12]  511 	ld	(hl), #0x42
+    000001FB 18 42            [12]  512 	jr	00123$
+    000001FD                        513 00118$:
+                                    514 ;src/systems/renderer.c:93: else if (y == 4u && x == 0u) tile = DIALOGUE_TILE_BL;
+    000001FD F8 02            [12]  515 	ldhl	sp,	#2
+    000001FF 7E               [ 8]  516 	ld	a, (hl)
+    00000200 B7               [ 4]  517 	or	a, a
+    00000201 28 0A            [12]  518 	jr	Z, 00114$
+    00000203 78               [ 4]  519 	ld	a, b
+    00000204 B7               [ 4]  520 	or	a, a
+    00000205 20 06            [12]  521 	jr	NZ, 00114$
+    00000207 2B               [ 8]  522 	dec	hl
+    00000208 2B               [ 8]  523 	dec	hl
+    00000209 36 43            [12]  524 	ld	(hl), #0x43
+    0000020B 18 32            [12]  525 	jr	00123$
+    0000020D                        526 00114$:
+                                    527 ;src/systems/renderer.c:94: else if (y == 4u && x == 19u) tile = DIALOGUE_TILE_BR;
+    0000020D F8 02            [12]  528 	ldhl	sp,	#2
+    0000020F 7E               [ 8]  529 	ld	a, (hl)
+    00000210 B7               [ 4]  530 	or	a, a
+    00000211 28 0A            [12]  531 	jr	Z, 00110$
+    00000213 7B               [ 4]  532 	ld	a, e
+    00000214 B7               [ 4]  533 	or	a, a
+    00000215 28 06            [12]  534 	jr	Z, 00110$
+    00000217 2B               [ 8]  535 	dec	hl
+    00000218 2B               [ 8]  536 	dec	hl
+    00000219 36 44            [12]  537 	ld	(hl), #0x44
+    0000021B 18 22            [12]  538 	jr	00123$
+    0000021D                        539 00110$:
+                                    540 ;src/systems/renderer.c:95: else if (y == 0u || y == 4u) tile = DIALOGUE_TILE_H;
+    0000021D 79               [ 4]  541 	ld	a, c
+    0000021E B7               [ 4]  542 	or	a, a
+    0000021F 28 06            [12]  543 	jr	Z, 00105$
+    00000221 F8 02            [12]  544 	ldhl	sp,	#2
+    00000223 7E               [ 8]  545 	ld	a, (hl)
+    00000224 B7               [ 4]  546 	or	a, a
+    00000225 28 06            [12]  547 	jr	Z, 00106$
+    00000227                        548 00105$:
+    00000227 F8 00            [12]  549 	ldhl	sp,	#0
+    00000229 36 45            [12]  550 	ld	(hl), #0x45
+    0000022B 18 12            [12]  551 	jr	00123$
+    0000022D                        552 00106$:
+                                    553 ;src/systems/renderer.c:96: else if (x == 0u || x == 19u) tile = DIALOGUE_TILE_V;
+    0000022D 78               [ 4]  554 	ld	a, b
+    0000022E B7               [ 4]  555 	or	a, a
+    0000022F 28 04            [12]  556 	jr	Z, 00101$
+    00000231 7B               [ 4]  557 	ld	a, e
+    00000232 B7               [ 4]  558 	or	a, a
+    00000233 28 06            [12]  559 	jr	Z, 00102$
+    00000235                        560 00101$:
+    00000235 F8 00            [12]  561 	ldhl	sp,	#0
+    00000237 36 47            [12]  562 	ld	(hl), #0x47
+    00000239 18 04            [12]  563 	jr	00123$
+    0000023B                        564 00102$:
+                                    565 ;src/systems/renderer.c:97: else tile = DIALOGUE_TILE_FILL;
+    0000023B F8 00            [12]  566 	ldhl	sp,	#0
+    0000023D 36 40            [12]  567 	ld	(hl), #0x40
+    0000023F                        568 00123$:
+                                    569 ;src/systems/renderer.c:99: set_win_tiles(x, y, 1u, 1u, &tile);
+    0000023F F8 00            [12]  570 	ldhl	sp,	#0
+    00000241 E5               [16]  571 	push	hl
+    00000242 21 01 01         [12]  572 	ld	hl, #0x101
+    00000245 E5               [16]  573 	push	hl
+    00000246 79               [ 4]  574 	ld	a, c
+    00000247 F5               [16]  575 	push	af
+    00000248 33               [ 8]  576 	inc	sp
+    00000249 C5               [16]  577 	push	bc
+    0000024A 33               [ 8]  578 	inc	sp
+    0000024B CDr00r00         [24]  579 	call	_set_win_tiles
+    0000024E E8 06            [16]  580 	add	sp, #6
+                                    581 ;src/systems/renderer.c:100: if (_cpu == CGB_TYPE) {
+    00000250 FAr00r00         [16]  582 	ld	a, (#__cpu)
+    00000253 D6 11            [ 8]  583 	sub	a, #0x11
+    00000255 20 1A            [12]  584 	jr	NZ, 00131$
+                                    585 ;src/systems/renderer.c:101: VBK_REG = 1u;
+    00000257 3E 01            [ 8]  586 	ld	a, #0x01
+    00000259 E0r00            [12]  587 	ldh	(_VBK_REG + 0), a
+                                    588 ;src/systems/renderer.c:102: set_win_tiles(x, y, 1u, 1u, &attr);
+    0000025B 21 01 00         [12]  589 	ld	hl, #1
+    0000025E 39               [ 8]  590 	add	hl, sp
+    0000025F E5               [16]  591 	push	hl
+    00000260 21 01 01         [12]  592 	ld	hl, #0x101
+    00000263 E5               [16]  593 	push	hl
+    00000264 79               [ 4]  594 	ld	a, c
+    00000265 F5               [16]  595 	push	af
+    00000266 33               [ 8]  596 	inc	sp
+    00000267 C5               [16]  597 	push	bc
+    00000268 33               [ 8]  598 	inc	sp
+    00000269 CDr00r00         [24]  599 	call	_set_win_tiles
+    0000026C E8 06            [16]  600 	add	sp, #6
+                                    601 ;src/systems/renderer.c:103: VBK_REG = 0u;
+    0000026E AF               [ 4]  602 	xor	a, a
+    0000026F E0r00            [12]  603 	ldh	(_VBK_REG + 0), a
+    00000271                        604 00131$:
+                                    605 ;src/systems/renderer.c:90: for (x = 0u; x != 20u; ++x) {
+    00000271 04               [ 4]  606 	inc	b
+    00000272 78               [ 4]  607 	ld	a, b
+    00000273 D6 14            [ 8]  608 	sub	a, #0x14
+    00000275 C2rDAr01         [16]  609 	jp	NZ, 00130$
+                                    610 ;src/systems/renderer.c:89: for (y = 0u; y != 5u; ++y) {
+    00000278 0C               [ 4]  611 	inc	c
+    00000279 79               [ 4]  612 	ld	a, c
+    0000027A D6 05            [ 8]  613 	sub	a, #0x05
+    0000027C C2rCDr01         [16]  614 	jp	NZ, 00147$
+                                    615 ;/private/tmp/gbdk-check/gbdk/include/gb/gb.h:1739: WX_REG=x, WY_REG=y;
+    0000027F 3E 07            [ 8]  616 	ld	a, #0x07
+    00000281 E0r00            [12]  617 	ldh	(_WX_REG + 0), a
+    00000283 3E 68            [ 8]  618 	ld	a, #0x68
+    00000285 E0r00            [12]  619 	ldh	(_WY_REG + 0), a
+                                    620 ;src/systems/renderer.c:109: SHOW_WIN;
+    00000287 F0r00            [12]  621 	ldh	a, (_LCDC_REG + 0)
+    00000289 F6 20            [ 8]  622 	or	a, #0x20
+    0000028B E0r00            [12]  623 	ldh	(_LCDC_REG + 0), a
+                                    624 ;src/systems/renderer.c:110: }
+    0000028D E8 03            [16]  625 	add	sp, #3
+    0000028F C9               [16]  626 	ret
+                                    627 ;src/systems/renderer.c:112: void renderer_hide_dialog_box(void) {
+                                    628 ;	---------------------------------
+                                    629 ; Function renderer_hide_dialog_box
+                                    630 ; ---------------------------------
+    00000290                        631 _renderer_hide_dialog_box::
+                                    632 ;src/systems/renderer.c:113: HIDE_WIN;
+    00000290 F0r00            [12]  633 	ldh	a, (_LCDC_REG + 0)
+    00000292 E6 DF            [ 8]  634 	and	a, #0xdf
+    00000294 E0r00            [12]  635 	ldh	(_LCDC_REG + 0), a
+                                    636 ;src/systems/renderer.c:114: }
+    00000296 C9               [16]  637 	ret
+                                    638 ;src/systems/renderer.c:116: void renderer_draw_dialog_text(const char *text, uint8_t visible_chars) {
+                                    639 ;	---------------------------------
+                                    640 ; Function renderer_draw_dialog_text
+                                    641 ; ---------------------------------
+    00000297                        642 _renderer_draw_dialog_text::
+    00000297 E8 C5            [16]  643 	add	sp, #-59
+    00000299 F8 38            [12]  644 	ldhl	sp,	#56
+    0000029B 73               [ 8]  645 	ld	(hl), e
+    0000029C 23               [ 8]  646 	inc	hl
+    0000029D 72               [ 8]  647 	ld	(hl), d
+    0000029E 2B               [ 8]  648 	dec	hl
+    0000029F 2B               [ 8]  649 	dec	hl
+    000002A0 77               [ 8]  650 	ld	(hl), a
+                                    651 ;src/systems/renderer.c:121: for (i = 0u; i != 18u; ++i) {
+    000002A1 F8 12            [12]  652 	ldhl	sp,	#18
+    000002A3 4D               [ 4]  653 	ld	c, l
+    000002A4 44               [ 4]  654 	ld	b, h
+    000002A5 1E 00            [ 8]  655 	ld	e, #0x00
+    000002A7                        656 00109$:
+                                    657 ;src/systems/renderer.c:122: line1[i] = DIALOGUE_FONT_BASE;
+    000002A7 D5               [16]  658 	push	de
+    000002A8 16 00            [ 8]  659 	ld	d, #0x00
+    000002AA 21 02 00         [12]  660 	ld	hl, #2
+    000002AD 39               [ 8]  661 	add	hl, sp
+    000002AE 19               [ 8]  662 	add	hl, de
+    000002AF D1               [12]  663 	pop	de
+    000002B0 36 49            [12]  664 	ld	(hl), #0x49
+                                    665 ;src/systems/renderer.c:123: line2[i] = DIALOGUE_FONT_BASE;
+    000002B2 6B               [ 4]  666 	ld	l, e
+    000002B3 26 00            [ 8]  667 	ld	h, #0x00
+    000002B5 09               [ 8]  668 	add	hl, bc
+    000002B6 36 49            [12]  669 	ld	(hl), #0x49
+                                    670 ;src/systems/renderer.c:121: for (i = 0u; i != 18u; ++i) {
+    000002B8 1C               [ 4]  671 	inc	e
+    000002B9 7B               [ 4]  672 	ld	a, e
+    000002BA D6 12            [ 8]  673 	sub	a, #0x12
+    000002BC 20 E9            [12]  674 	jr	NZ, 00109$
+                                    675 ;src/systems/renderer.c:126: for (i = 0u; i != visible_chars && i != 36u; ++i) {
+    000002BE F8 3A            [12]  676 	ldhl	sp,	#58
+    000002C0 36 00            [12]  677 	ld	(hl), #0x00
+    000002C2                        678 00113$:
+    000002C2 F8 37            [12]  679 	ldhl	sp,	#55
+    000002C4 7E               [ 8]  680 	ld	a, (hl)
+    000002C5 F8 3A            [12]  681 	ldhl	sp,	#58
+    000002C7 96               [ 8]  682 	sub	a, (hl)
+    000002C8 28 56            [12]  683 	jr	Z, 00105$
+    000002CA F8 3A            [12]  684 	ldhl	sp,	#58
+    000002CC 7E               [ 8]  685 	ld	a, (hl)
+    000002CD D6 24            [ 8]  686 	sub	a, #0x24
+    000002CF 28 4F            [12]  687 	jr	Z, 00105$
+                                    688 ;src/systems/renderer.c:127: if (i < 18u) line1[i] = dialogue_ui_tile_for_char(text[i]);
+    000002D1 F8 38            [12]  689 	ldhl	sp,#56
+    000002D3 2A               [ 8]  690 	ld	a, (hl+)
+    000002D4 5F               [ 4]  691 	ld	e, a
+    000002D5 2A               [ 8]  692 	ld	a, (hl+)
+    000002D6 57               [ 4]  693 	ld	d, a
+    000002D7 6E               [ 8]  694 	ld	l, (hl)
+    000002D8 26 00            [ 8]  695 	ld	h, #0x00
+    000002DA 19               [ 8]  696 	add	hl, de
+    000002DB 5D               [ 4]  697 	ld	e, l
+    000002DC 54               [ 4]  698 	ld	d, h
+    000002DD 1A               [ 8]  699 	ld	a, (de)
+    000002DE F8 36            [12]  700 	ldhl	sp,	#54
+    000002E0 77               [ 8]  701 	ld	(hl), a
+    000002E1 F8 3A            [12]  702 	ldhl	sp,	#58
+    000002E3 7E               [ 8]  703 	ld	a, (hl)
+    000002E4 D6 12            [ 8]  704 	sub	a, #0x12
+    000002E6 30 1D            [12]  705 	jr	NC, 00103$
+    000002E8 E5               [16]  706 	push	hl
+    000002E9 21 02 00         [12]  707 	ld	hl, #2
+    000002EC 39               [ 8]  708 	add	hl, sp
+    000002ED 5D               [ 4]  709 	ld	e, l
+    000002EE 54               [ 4]  710 	ld	d, h
+    000002EF E1               [12]  711 	pop	hl
+    000002F0 F8 3A            [12]  712 	ldhl	sp,	#58
+    000002F2 6E               [ 8]  713 	ld	l, (hl)
+    000002F3 26 00            [ 8]  714 	ld	h, #0x00
+    000002F5 19               [ 8]  715 	add	hl, de
+    000002F6 5D               [ 4]  716 	ld	e, l
+    000002F7 54               [ 4]  717 	ld	d, h
+    000002F8 C5               [16]  718 	push	bc
+    000002F9 D5               [16]  719 	push	de
+    000002FA F8 3A            [12]  720 	ldhl	sp,	#58
+    000002FC 7E               [ 8]  721 	ld	a, (hl)
+    000002FD CDr00r00         [24]  722 	call	_dialogue_ui_tile_for_char
+    00000300 D1               [12]  723 	pop	de
+    00000301 C1               [12]  724 	pop	bc
+    00000302 12               [ 8]  725 	ld	(de), a
+    00000303 18 16            [12]  726 	jr	00114$
+    00000305                        727 00103$:
+                                    728 ;src/systems/renderer.c:128: else line2[i - 18u] = dialogue_ui_tile_for_char(text[i]);
+    00000305 F8 3A            [12]  729 	ldhl	sp,	#58
+    00000307 7E               [ 8]  730 	ld	a, (hl)
+    00000308 C6 EE            [ 8]  731 	add	a, #0xee
+    0000030A 81               [ 4]  732 	add	a, c
+    0000030B 5F               [ 4]  733 	ld	e, a
+    0000030C 3E 00            [ 8]  734 	ld	a, #0x00
+    0000030E 88               [ 4]  735 	adc	a, b
+    0000030F 57               [ 4]  736 	ld	d, a
+    00000310 C5               [16]  737 	push	bc
+    00000311 D5               [16]  738 	push	de
+    00000312 F8 3A            [12]  739 	ldhl	sp,	#58
+    00000314 7E               [ 8]  740 	ld	a, (hl)
+    00000315 CDr00r00         [24]  741 	call	_dialogue_ui_tile_for_char
+    00000318 D1               [12]  742 	pop	de
+    00000319 C1               [12]  743 	pop	bc
+    0000031A 12               [ 8]  744 	ld	(de), a
+    0000031B                        745 00114$:
+                                    746 ;src/systems/renderer.c:126: for (i = 0u; i != visible_chars && i != 36u; ++i) {
+    0000031B F8 3A            [12]  747 	ldhl	sp,	#58
+    0000031D 34               [12]  748 	inc	(hl)
+    0000031E 18 A2            [12]  749 	jr	00113$
+    00000320                        750 00105$:
+                                    751 ;src/systems/renderer.c:131: set_win_tiles(1u, 1u, 18u, 1u, line1);
+    00000320 21 00 00         [12]  752 	ld	hl, #0
+    00000323 39               [ 8]  753 	add	hl, sp
+    00000324 E5               [16]  754 	push	hl
+    00000325 21 12 01         [12]  755 	ld	hl, #0x112
+    00000328 E5               [16]  756 	push	hl
+    00000329 21 01 01         [12]  757 	ld	hl, #0x101
+    0000032C E5               [16]  758 	push	hl
+    0000032D CDr00r00         [24]  759 	call	_set_win_tiles
+    00000330 E8 06            [16]  760 	add	sp, #6
+                                    761 ;src/systems/renderer.c:132: set_win_tiles(1u, 3u, 18u, 1u, line2);
+    00000332 C5               [16]  762 	push	bc
+    00000333 21 12 01         [12]  763 	ld	hl, #0x112
+    00000336 E5               [16]  764 	push	hl
+    00000337 21 01 03         [12]  765 	ld	hl, #0x301
+    0000033A E5               [16]  766 	push	hl
+    0000033B CDr00r00         [24]  767 	call	_set_win_tiles
+    0000033E E8 06            [16]  768 	add	sp, #6
+                                    769 ;src/systems/renderer.c:133: if (_cpu == CGB_TYPE) {
+    00000340 FAr00r00         [16]  770 	ld	a, (#__cpu)
+    00000343 D6 11            [ 8]  771 	sub	a, #0x11
+    00000345 20 35            [12]  772 	jr	NZ, 00117$
+                                    773 ;src/systems/renderer.c:135: for (i = 0u; i != 18u; ++i) attrs[i] = DIALOGUE_PALETTE;
+    00000347 F8 24            [12]  774 	ldhl	sp,	#36
+    00000349 4D               [ 4]  775 	ld	c, l
+    0000034A 44               [ 4]  776 	ld	b, h
+    0000034B 1E 00            [ 8]  777 	ld	e, #0x00
+    0000034D                        778 00115$:
+    0000034D 6B               [ 4]  779 	ld	l, e
+    0000034E 26 00            [ 8]  780 	ld	h, #0x00
+    00000350 09               [ 8]  781 	add	hl, bc
+    00000351 36 07            [12]  782 	ld	(hl), #0x07
+    00000353 1C               [ 4]  783 	inc	e
+    00000354 7B               [ 4]  784 	ld	a, e
+    00000355 D6 12            [ 8]  785 	sub	a, #0x12
+    00000357 20 F4            [12]  786 	jr	NZ, 00115$
+                                    787 ;src/systems/renderer.c:136: VBK_REG = 1u;
+    00000359 3E 01            [ 8]  788 	ld	a, #0x01
+    0000035B E0r00            [12]  789 	ldh	(_VBK_REG + 0), a
+                                    790 ;src/systems/renderer.c:137: set_win_tiles(1u, 1u, 18u, 1u, attrs);
+    0000035D C5               [16]  791 	push	bc
+    0000035E 21 12 01         [12]  792 	ld	hl, #0x112
+    00000361 E5               [16]  793 	push	hl
+    00000362 21 01 01         [12]  794 	ld	hl, #0x101
+    00000365 E5               [16]  795 	push	hl
+    00000366 CDr00r00         [24]  796 	call	_set_win_tiles
+    00000369 E8 06            [16]  797 	add	sp, #6
+                                    798 ;src/systems/renderer.c:138: set_win_tiles(1u, 3u, 18u, 1u, attrs);
+    0000036B C5               [16]  799 	push	bc
+    0000036C 21 12 01         [12]  800 	ld	hl, #0x112
+    0000036F E5               [16]  801 	push	hl
+    00000370 21 01 03         [12]  802 	ld	hl, #0x301
+    00000373 E5               [16]  803 	push	hl
+    00000374 CDr00r00         [24]  804 	call	_set_win_tiles
+    00000377 E8 06            [16]  805 	add	sp, #6
+                                    806 ;src/systems/renderer.c:139: VBK_REG = 0u;
+    00000379 AF               [ 4]  807 	xor	a, a
+    0000037A E0r00            [12]  808 	ldh	(_VBK_REG + 0), a
+    0000037C                        809 00117$:
+                                    810 ;src/systems/renderer.c:141: }
+    0000037C E8 3B            [16]  811 	add	sp, #59
+    0000037E C9               [16]  812 	ret
+                                    813 	.area _CODE
+                                    814 	.area _INITIALIZER
+                                    815 	.area _CABS (ABS)

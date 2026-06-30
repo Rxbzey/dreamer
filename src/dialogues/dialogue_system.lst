@@ -1,0 +1,207 @@
+                                      1 ;--------------------------------------------------------
+                                      2 ; File Created by SDCC : free open source ISO C Compiler
+                                      3 ; Version 4.5.1 #15267 (Mac OS X x86_64)
+                                      4 ;--------------------------------------------------------
+                                      5 	.module dialogue_system
+                                      6 	
+                                      7 ;--------------------------------------------------------
+                                      8 ; Public variables in this module
+                                      9 ;--------------------------------------------------------
+                                     10 	.globl _renderer_draw_dialog_text
+                                     11 	.globl _renderer_hide_dialog_box
+                                     12 	.globl _renderer_show_dialog_box
+                                     13 	.globl _dialogue_get_text
+                                     14 	.globl _strlen
+                                     15 	.globl _dialogue_start
+                                     16 	.globl _dialogue_update
+                                     17 	.globl _dialogue_is_active
+                                     18 	.globl _dialogue_needs_redraw
+                                     19 	.globl _dialogue_clear_redraw_flag
+                                     20 ;--------------------------------------------------------
+                                     21 ; special function registers
+                                     22 ;--------------------------------------------------------
+                                     23 	.area _HRAM
+                                     24 ;--------------------------------------------------------
+                                     25 ; ram data
+                                     26 ;--------------------------------------------------------
+                                     27 	.area _DATA
+    00000000                         28 _active_text:
+    00000000                         29 	.ds 2
+    00000002                         30 _active:
+    00000002                         31 	.ds 1
+    00000003                         32 _visible_chars:
+    00000003                         33 	.ds 1
+    00000004                         34 _total_chars:
+    00000004                         35 	.ds 1
+    00000005                         36 _text_tick:
+    00000005                         37 	.ds 1
+    00000006                         38 _needs_redraw:
+    00000006                         39 	.ds 1
+                                     40 ;--------------------------------------------------------
+                                     41 ; ram data
+                                     42 ;--------------------------------------------------------
+                                     43 	.area _INITIALIZED
+                                     44 ;--------------------------------------------------------
+                                     45 ; absolute external ram data
+                                     46 ;--------------------------------------------------------
+                                     47 	.area _DABS (ABS)
+                                     48 ;--------------------------------------------------------
+                                     49 ; global & static initialisations
+                                     50 ;--------------------------------------------------------
+                                     51 	.area _HOME
+                                     52 	.area _GSINIT
+                                     53 	.area _GSFINAL
+                                     54 	.area _GSINIT
+                                     55 ;--------------------------------------------------------
+                                     56 ; Home
+                                     57 ;--------------------------------------------------------
+                                     58 	.area _HOME
+                                     59 	.area _HOME
+                                     60 ;--------------------------------------------------------
+                                     61 ; code
+                                     62 ;--------------------------------------------------------
+                                     63 	.area _CODE
+                                     64 ;src/dialogues/dialogue_system.c:16: static void draw_visible_text(void) {
+                                     65 ;	---------------------------------
+                                     66 ; Function draw_visible_text
+                                     67 ; ---------------------------------
+    00000000                         68 _draw_visible_text:
+                                     69 ;src/dialogues/dialogue_system.c:17: renderer_draw_dialog_text(active_text, visible_chars);
+    00000000 FAr03r00         [16]   70 	ld	a, (_visible_chars)
+    00000003 21r00r00         [12]   71 	ld	hl, #_active_text
+    00000006 5E               [ 8]   72 	ld	e, (hl)
+    00000007 23               [ 8]   73 	inc	hl
+    00000008 56               [ 8]   74 	ld	d, (hl)
+                                     75 ;src/dialogues/dialogue_system.c:18: }
+    00000009 C3r00r00         [16]   76 	jp	_renderer_draw_dialog_text
+                                     77 ;src/dialogues/dialogue_system.c:20: void dialogue_start(uint8_t dialogue_id) {
+                                     78 ;	---------------------------------
+                                     79 ; Function dialogue_start
+                                     80 ; ---------------------------------
+    0000000C                         81 _dialogue_start::
+                                     82 ;src/dialogues/dialogue_system.c:21: active_text = dialogue_get_text(dialogue_id);
+    0000000C CDr00r00         [24]   83 	call	_dialogue_get_text
+    0000000F 21r00r00         [12]   84 	ld	hl, #_active_text
+    00000012 79               [ 4]   85 	ld	a, c
+    00000013 22               [ 8]   86 	ld	(hl+), a
+                                     87 ;src/dialogues/dialogue_system.c:22: total_chars = (uint8_t)strlen(active_text);
+    00000014 78               [ 4]   88 	ld	a, b
+    00000015 32               [ 8]   89 	ld	(hl-), a
+    00000016 2A               [ 8]   90 	ld	a, (hl+)
+    00000017 5F               [ 4]   91 	ld	e, a
+    00000018 56               [ 8]   92 	ld	d, (hl)
+    00000019 D5               [16]   93 	push	de
+    0000001A CDr00r00         [24]   94 	call	_strlen
+    0000001D E1               [12]   95 	pop	hl
+    0000001E 21r04r00         [12]   96 	ld	hl, #_total_chars
+    00000021 73               [ 8]   97 	ld	(hl), e
+                                     98 ;src/dialogues/dialogue_system.c:23: if (total_chars > 36u) total_chars = 36u;
+    00000022 3E 24            [ 8]   99 	ld	a, #0x24
+    00000024 96               [ 8]  100 	sub	a, (hl)
+    00000025 30 02            [12]  101 	jr	NC, 00102$
+    00000027 36 24            [12]  102 	ld	(hl), #0x24
+    00000029                        103 00102$:
+                                    104 ;src/dialogues/dialogue_system.c:24: visible_chars = 0u;
+                                    105 ;src/dialogues/dialogue_system.c:25: text_tick = 0u;
+    00000029 AF               [ 4]  106 	xor	a, a
+    0000002A EAr03r00         [16]  107 	ld	(#_visible_chars), a
+    0000002D EAr05r00         [16]  108 	ld	(#_text_tick),a
+                                    109 ;src/dialogues/dialogue_system.c:26: active = 1u;
+    00000030 21r02r00         [12]  110 	ld	hl, #_active
+    00000033 36 01            [12]  111 	ld	(hl), #0x01
+                                    112 ;src/dialogues/dialogue_system.c:27: needs_redraw = 0u;
+    00000035 AF               [ 4]  113 	xor	a, a
+    00000036 EAr06r00         [16]  114 	ld	(#_needs_redraw),a
+                                    115 ;src/dialogues/dialogue_system.c:28: renderer_show_dialog_box();
+    00000039 CDr00r00         [24]  116 	call	_renderer_show_dialog_box
+                                    117 ;src/dialogues/dialogue_system.c:29: draw_visible_text();
+                                    118 ;src/dialogues/dialogue_system.c:30: }
+    0000003C C3r00r00         [16]  119 	jp	_draw_visible_text
+                                    120 ;src/dialogues/dialogue_system.c:32: void dialogue_update(uint8_t pressed) {
+                                    121 ;	---------------------------------
+                                    122 ; Function dialogue_update
+                                    123 ; ---------------------------------
+    0000003F                        124 _dialogue_update::
+    0000003F 4F               [ 4]  125 	ld	c, a
+                                    126 ;src/dialogues/dialogue_system.c:33: if (!active) return;
+    00000040 FAr02r00         [16]  127 	ld	a, (#_active)
+    00000043 B7               [ 4]  128 	or	a, a
+    00000044 C8               [20]  129 	ret	Z
+                                    130 ;src/dialogues/dialogue_system.c:36: if (visible_chars < total_chars) {
+    00000045 FAr03r00         [16]  131 	ld	a, (#_visible_chars)
+    00000048 21r04r00         [12]  132 	ld	hl, #_total_chars
+    0000004B 96               [ 8]  133 	sub	a, (hl)
+    0000004C 3E 00            [ 8]  134 	ld	a, #0x00
+    0000004E 17               [ 4]  135 	rla
+    0000004F 47               [ 4]  136 	ld	b, a
+                                    137 ;src/dialogues/dialogue_system.c:35: if (pressed & J_A) {
+    00000050 CB 61            [ 8]  138 	bit	4, c
+    00000052 28 17            [12]  139 	jr	Z, 00107$
+                                    140 ;src/dialogues/dialogue_system.c:36: if (visible_chars < total_chars) {
+    00000054 78               [ 4]  141 	ld	a, b
+    00000055 B7               [ 4]  142 	or	a, a
+    00000056 28 09            [12]  143 	jr	Z, 00104$
+                                    144 ;src/dialogues/dialogue_system.c:37: visible_chars = total_chars;
+    00000058 FAr04r00         [16]  145 	ld	a, (#_total_chars)
+                                    146 ;src/dialogues/dialogue_system.c:38: draw_visible_text();
+    0000005B EAr03r00         [16]  147 	ld	(#_visible_chars), a
+    0000005E C3r00r00         [16]  148 	jp	_draw_visible_text
+    00000061                        149 00104$:
+                                    150 ;src/dialogues/dialogue_system.c:40: active = 0u;
+                                    151 ;src/dialogues/dialogue_system.c:41: needs_redraw = 0u;
+    00000061 AF               [ 4]  152 	xor	a, a
+    00000062 EAr02r00         [16]  153 	ld	(#_active), a
+    00000065 EAr06r00         [16]  154 	ld	(#_needs_redraw),a
+                                    155 ;src/dialogues/dialogue_system.c:42: renderer_hide_dialog_box();
+                                    156 ;src/dialogues/dialogue_system.c:44: return;
+    00000068 C3r00r00         [16]  157 	jp	_renderer_hide_dialog_box
+    0000006B                        158 00107$:
+                                    159 ;src/dialogues/dialogue_system.c:47: ++text_tick;
+    0000006B 21r05r00         [12]  160 	ld	hl, #_text_tick
+    0000006E 34               [12]  161 	inc	(hl)
+                                    162 ;src/dialogues/dialogue_system.c:48: if (text_tick >= 3u && visible_chars < total_chars) {
+    0000006F 7E               [ 8]  163 	ld	a, (hl)
+    00000070 D6 03            [ 8]  164 	sub	a, #0x03
+    00000072 D8               [20]  165 	ret	C
+    00000073 78               [ 4]  166 	ld	a, b
+    00000074 B7               [ 4]  167 	or	a, a
+    00000075 C8               [20]  168 	ret	Z
+                                    169 ;src/dialogues/dialogue_system.c:49: text_tick = 0u;
+    00000076 36 00            [12]  170 	ld	(hl), #0x00
+                                    171 ;src/dialogues/dialogue_system.c:50: ++visible_chars;
+    00000078 21r03r00         [12]  172 	ld	hl, #_visible_chars
+    0000007B 34               [12]  173 	inc	(hl)
+                                    174 ;src/dialogues/dialogue_system.c:51: draw_visible_text();
+                                    175 ;src/dialogues/dialogue_system.c:53: }
+    0000007C C3r00r00         [16]  176 	jp	_draw_visible_text
+                                    177 ;src/dialogues/dialogue_system.c:55: uint8_t dialogue_is_active(void) {
+                                    178 ;	---------------------------------
+                                    179 ; Function dialogue_is_active
+                                    180 ; ---------------------------------
+    0000007F                        181 _dialogue_is_active::
+                                    182 ;src/dialogues/dialogue_system.c:56: return active;
+    0000007F FAr02r00         [16]  183 	ld	a, (_active)
+                                    184 ;src/dialogues/dialogue_system.c:57: }
+    00000082 C9               [16]  185 	ret
+                                    186 ;src/dialogues/dialogue_system.c:59: uint8_t dialogue_needs_redraw(void) {
+                                    187 ;	---------------------------------
+                                    188 ; Function dialogue_needs_redraw
+                                    189 ; ---------------------------------
+    00000083                        190 _dialogue_needs_redraw::
+                                    191 ;src/dialogues/dialogue_system.c:60: return needs_redraw;
+    00000083 FAr06r00         [16]  192 	ld	a, (_needs_redraw)
+                                    193 ;src/dialogues/dialogue_system.c:61: }
+    00000086 C9               [16]  194 	ret
+                                    195 ;src/dialogues/dialogue_system.c:63: void dialogue_clear_redraw_flag(void) {
+                                    196 ;	---------------------------------
+                                    197 ; Function dialogue_clear_redraw_flag
+                                    198 ; ---------------------------------
+    00000087                        199 _dialogue_clear_redraw_flag::
+                                    200 ;src/dialogues/dialogue_system.c:64: needs_redraw = 0u;
+    00000087 AF               [ 4]  201 	xor	a, a
+    00000088 EAr06r00         [16]  202 	ld	(#_needs_redraw),a
+                                    203 ;src/dialogues/dialogue_system.c:65: }
+    0000008B C9               [16]  204 	ret
+                                    205 	.area _CODE
+                                    206 	.area _INITIALIZER
+                                    207 	.area _CABS (ABS)

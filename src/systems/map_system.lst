@@ -1,0 +1,226 @@
+                                      1 ;--------------------------------------------------------
+                                      2 ; File Created by SDCC : free open source ISO C Compiler
+                                      3 ; Version 4.5.1 #15267 (Mac OS X x86_64)
+                                      4 ;--------------------------------------------------------
+                                      5 	.module map_system
+                                      6 	
+                                      7 ;--------------------------------------------------------
+                                      8 ; Public variables in this module
+                                      9 ;--------------------------------------------------------
+                                     10 	.globl _maps_get
+                                     11 	.globl _current_map
+                                     12 	.globl _map_system_load
+                                     13 	.globl _map_get_tile
+                                     14 	.globl _map_is_blocked
+                                     15 	.globl _map_pixel_is_blocked
+                                     16 ;--------------------------------------------------------
+                                     17 ; special function registers
+                                     18 ;--------------------------------------------------------
+                                     19 	.area _HRAM
+                                     20 ;--------------------------------------------------------
+                                     21 ; ram data
+                                     22 ;--------------------------------------------------------
+                                     23 	.area _DATA
+    00000000                         24 _current_map::
+    00000000                         25 	.ds 2
+                                     26 ;--------------------------------------------------------
+                                     27 ; ram data
+                                     28 ;--------------------------------------------------------
+                                     29 	.area _INITIALIZED
+                                     30 ;--------------------------------------------------------
+                                     31 ; absolute external ram data
+                                     32 ;--------------------------------------------------------
+                                     33 	.area _DABS (ABS)
+                                     34 ;--------------------------------------------------------
+                                     35 ; global & static initialisations
+                                     36 ;--------------------------------------------------------
+                                     37 	.area _HOME
+                                     38 	.area _GSINIT
+                                     39 	.area _GSFINAL
+                                     40 	.area _GSINIT
+                                     41 ;--------------------------------------------------------
+                                     42 ; Home
+                                     43 ;--------------------------------------------------------
+                                     44 	.area _HOME
+                                     45 	.area _HOME
+                                     46 ;--------------------------------------------------------
+                                     47 ; code
+                                     48 ;--------------------------------------------------------
+                                     49 	.area _CODE
+                                     50 ;src/systems/map_system.c:7: void map_system_load(uint8_t map_id) {
+                                     51 ;	---------------------------------
+                                     52 ; Function map_system_load
+                                     53 ; ---------------------------------
+    00000000                         54 _map_system_load::
+                                     55 ;src/systems/map_system.c:8: current_map = maps_get(map_id);
+    00000000 CDr00r00         [24]   56 	call	_maps_get
+    00000003 21r00r00         [12]   57 	ld	hl, #_current_map
+    00000006 71               [ 8]   58 	ld	(hl), c
+    00000007 23               [ 8]   59 	inc	hl
+    00000008 70               [ 8]   60 	ld	(hl), b
+                                     61 ;src/systems/map_system.c:9: }
+    00000009 C9               [16]   62 	ret
+                                     63 ;src/systems/map_system.c:11: uint8_t map_get_tile(uint8_t x, uint8_t y) {
+                                     64 ;	---------------------------------
+                                     65 ; Function map_get_tile
+                                     66 ; ---------------------------------
+    0000000A                         67 _map_get_tile::
+    0000000A E8 FD            [16]   68 	add	sp, #-3
+    0000000C F8 02            [12]   69 	ldhl	sp,	#2
+    0000000E 77               [ 8]   70 	ld	(hl), a
+    0000000F 43               [ 4]   71 	ld	b, e
+                                     72 ;src/systems/map_system.c:12: if (x >= current_map->width || y >= current_map->height) return 0u;
+    00000010 FAr00r00         [16]   73 	ld	a, (_current_map)
+    00000013 5F               [ 4]   74 	ld	e, a
+    00000014 21r01r00         [12]   75 	ld	hl, #_current_map + 1
+    00000017 56               [ 8]   76 	ld	d, (hl)
+    00000018 6B               [ 4]   77 	ld	l, e
+    00000019 62               [ 4]   78 	ld	h, d
+    0000001A 23               [ 8]   79 	inc	hl
+    0000001B 23               [ 8]   80 	inc	hl
+    0000001C 23               [ 8]   81 	inc	hl
+    0000001D 4E               [ 8]   82 	ld	c, (hl)
+    0000001E F8 02            [12]   83 	ldhl	sp,	#2
+    00000020 7E               [ 8]   84 	ld	a, (hl)
+    00000021 91               [ 4]   85 	sub	a, c
+    00000022 30 08            [12]   86 	jr	NC, 00101$
+    00000024 21 04 00         [12]   87 	ld	hl, #0x0004
+    00000027 19               [ 8]   88 	add	hl, de
+    00000028 78               [ 4]   89 	ld	a, b
+    00000029 96               [ 8]   90 	sub	a, (hl)
+    0000002A 38 03            [12]   91 	jr	C, 00102$
+    0000002C                         92 00101$:
+    0000002C AF               [ 4]   93 	xor	a, a
+    0000002D 18 23            [12]   94 	jr	00104$
+    0000002F                         95 00102$:
+                                     96 ;src/systems/map_system.c:13: return current_map->tiles[(uint16_t)y * current_map->width + x];
+    0000002F 21 05 00         [12]   97 	ld	hl, #0x0005
+    00000032 19               [ 8]   98 	add	hl, de
+    00000033 5D               [ 4]   99 	ld	e, l
+    00000034 54               [ 4]  100 	ld	d, h
+    00000035 1A               [ 8]  101 	ld	a, (de)
+    00000036 F8 00            [12]  102 	ldhl	sp,	#0
+    00000038 22               [ 8]  103 	ld	(hl+), a
+    00000039 13               [ 8]  104 	inc	de
+    0000003A 1A               [ 8]  105 	ld	a, (de)
+    0000003B 77               [ 8]  106 	ld	(hl), a
+    0000003C 58               [ 4]  107 	ld	e, b
+    0000003D AF               [ 4]  108 	xor	a, a
+    0000003E 06 00            [ 8]  109 	ld	b, #0x00
+    00000040 57               [ 4]  110 	ld	d, a
+    00000041 CDr00r00         [24]  111 	call	__mulint
+    00000044 F8 02            [12]  112 	ldhl	sp,	#2
+    00000046 6E               [ 8]  113 	ld	l, (hl)
+    00000047 26 00            [ 8]  114 	ld	h, #0x00
+    00000049 09               [ 8]  115 	add	hl, bc
+    0000004A 4D               [ 4]  116 	ld	c, l
+    0000004B 44               [ 4]  117 	ld	b, h
+    0000004C E1               [12]  118 	pop	hl
+    0000004D E5               [16]  119 	push	hl
+    0000004E 09               [ 8]  120 	add	hl, bc
+    0000004F 4D               [ 4]  121 	ld	c, l
+    00000050 44               [ 4]  122 	ld	b, h
+    00000051 0A               [ 8]  123 	ld	a, (bc)
+    00000052                        124 00104$:
+                                    125 ;src/systems/map_system.c:14: }
+    00000052 E8 03            [16]  126 	add	sp, #3
+    00000054 C9               [16]  127 	ret
+                                    128 ;src/systems/map_system.c:16: uint8_t map_is_blocked(uint8_t x, uint8_t y) {
+                                    129 ;	---------------------------------
+                                    130 ; Function map_is_blocked
+                                    131 ; ---------------------------------
+    00000055                        132 _map_is_blocked::
+    00000055 E8 FD            [16]  133 	add	sp, #-3
+    00000057 F8 02            [12]  134 	ldhl	sp,	#2
+    00000059 77               [ 8]  135 	ld	(hl), a
+    0000005A 43               [ 4]  136 	ld	b, e
+                                    137 ;src/systems/map_system.c:17: if (x >= current_map->width || y >= current_map->height) return 1u;
+    0000005B FAr00r00         [16]  138 	ld	a, (_current_map)
+    0000005E 5F               [ 4]  139 	ld	e, a
+    0000005F 21r01r00         [12]  140 	ld	hl, #_current_map + 1
+    00000062 56               [ 8]  141 	ld	d, (hl)
+    00000063 6B               [ 4]  142 	ld	l, e
+    00000064 62               [ 4]  143 	ld	h, d
+    00000065 23               [ 8]  144 	inc	hl
+    00000066 23               [ 8]  145 	inc	hl
+    00000067 23               [ 8]  146 	inc	hl
+    00000068 4E               [ 8]  147 	ld	c, (hl)
+    00000069 F8 02            [12]  148 	ldhl	sp,	#2
+    0000006B 7E               [ 8]  149 	ld	a, (hl)
+    0000006C 91               [ 4]  150 	sub	a, c
+    0000006D 30 08            [12]  151 	jr	NC, 00101$
+    0000006F 21 04 00         [12]  152 	ld	hl, #0x0004
+    00000072 19               [ 8]  153 	add	hl, de
+    00000073 78               [ 4]  154 	ld	a, b
+    00000074 96               [ 8]  155 	sub	a, (hl)
+    00000075 38 04            [12]  156 	jr	C, 00102$
+    00000077                        157 00101$:
+    00000077 3E 01            [ 8]  158 	ld	a, #0x01
+    00000079 18 2C            [12]  159 	jr	00104$
+    0000007B                        160 00102$:
+                                    161 ;src/systems/map_system.c:18: return (current_map->collision[(uint16_t)y * current_map->width + x] & COLL_BLOCK) != 0u;
+    0000007B 21 07 00         [12]  162 	ld	hl, #0x0007
+    0000007E 19               [ 8]  163 	add	hl, de
+    0000007F 5D               [ 4]  164 	ld	e, l
+    00000080 54               [ 4]  165 	ld	d, h
+    00000081 1A               [ 8]  166 	ld	a, (de)
+    00000082 F8 00            [12]  167 	ldhl	sp,	#0
+    00000084 22               [ 8]  168 	ld	(hl+), a
+    00000085 13               [ 8]  169 	inc	de
+    00000086 1A               [ 8]  170 	ld	a, (de)
+    00000087 77               [ 8]  171 	ld	(hl), a
+    00000088 58               [ 4]  172 	ld	e, b
+    00000089 AF               [ 4]  173 	xor	a, a
+    0000008A 06 00            [ 8]  174 	ld	b, #0x00
+    0000008C 57               [ 4]  175 	ld	d, a
+    0000008D CDr00r00         [24]  176 	call	__mulint
+    00000090 F8 02            [12]  177 	ldhl	sp,	#2
+    00000092 6E               [ 8]  178 	ld	l, (hl)
+    00000093 26 00            [ 8]  179 	ld	h, #0x00
+    00000095 09               [ 8]  180 	add	hl, bc
+    00000096 4D               [ 4]  181 	ld	c, l
+    00000097 44               [ 4]  182 	ld	b, h
+    00000098 E1               [12]  183 	pop	hl
+    00000099 E5               [16]  184 	push	hl
+    0000009A 09               [ 8]  185 	add	hl, bc
+    0000009B 4D               [ 4]  186 	ld	c, l
+    0000009C 44               [ 4]  187 	ld	b, h
+    0000009D 0A               [ 8]  188 	ld	a, (bc)
+    0000009E E6 01            [ 8]  189 	and	a, #0x01
+    000000A0 D6 01            [ 8]  190 	sub	a, #0x01
+    000000A2 3E 00            [ 8]  191 	ld	a, #0x00
+    000000A4 17               [ 4]  192 	rla
+    000000A5 EE 01            [ 8]  193 	xor	a, #0x01
+    000000A7                        194 00104$:
+                                    195 ;src/systems/map_system.c:19: }
+    000000A7 E8 03            [16]  196 	add	sp, #3
+    000000A9 C9               [16]  197 	ret
+                                    198 ;src/systems/map_system.c:21: uint8_t map_pixel_is_blocked(uint16_t px, uint16_t py) {
+                                    199 ;	---------------------------------
+                                    200 ; Function map_pixel_is_blocked
+                                    201 ; ---------------------------------
+    000000AA                        202 _map_pixel_is_blocked::
+                                    203 ;src/systems/map_system.c:22: return map_is_blocked((uint8_t)(px / META_SIZE), (uint8_t)(py / META_SIZE));
+    000000AA CB 38            [ 8]  204 	srl	b
+    000000AC CB 19            [ 8]  205 	rr	c
+    000000AE CB 38            [ 8]  206 	srl	b
+    000000B0 CB 19            [ 8]  207 	rr	c
+    000000B2 CB 38            [ 8]  208 	srl	b
+    000000B4 CB 19            [ 8]  209 	rr	c
+    000000B6 CB 38            [ 8]  210 	srl	b
+    000000B8 CB 19            [ 8]  211 	rr	c
+    000000BA CB 3A            [ 8]  212 	srl	d
+    000000BC CB 1B            [ 8]  213 	rr	e
+    000000BE CB 3A            [ 8]  214 	srl	d
+    000000C0 CB 1B            [ 8]  215 	rr	e
+    000000C2 CB 3A            [ 8]  216 	srl	d
+    000000C4 CB 1B            [ 8]  217 	rr	e
+    000000C6 CB 3A            [ 8]  218 	srl	d
+    000000C8 CB 1B            [ 8]  219 	rr	e
+    000000CA 7B               [ 4]  220 	ld	a, e
+    000000CB 59               [ 4]  221 	ld	e, c
+                                    222 ;src/systems/map_system.c:23: }
+    000000CC C3r55r00         [16]  223 	jp	_map_is_blocked
+                                    224 	.area _CODE
+                                    225 	.area _INITIALIZER
+                                    226 	.area _CABS (ABS)

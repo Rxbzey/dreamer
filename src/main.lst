@@ -1,0 +1,544 @@
+                                      1 ;--------------------------------------------------------
+                                      2 ; File Created by SDCC : free open source ISO C Compiler
+                                      3 ; Version 4.5.1 #15267 (Mac OS X x86_64)
+                                      4 ;--------------------------------------------------------
+                                      5 	.module main
+                                      6 	
+                                      7 ;--------------------------------------------------------
+                                      8 ; Public variables in this module
+                                      9 ;--------------------------------------------------------
+                                     10 	.globl _main
+                                     11 	.globl _renderer_draw_player
+                                     12 	.globl _renderer_set_camera
+                                     13 	.globl _renderer_draw_map
+                                     14 	.globl _renderer_init
+                                     15 	.globl _map_system_load
+                                     16 	.globl _maps_get
+                                     17 	.globl _player_sprite_frame
+                                     18 	.globl _player_try_interact
+                                     19 	.globl _player_update
+                                     20 	.globl _player_spawn
+                                     21 	.globl _npc_draw
+                                     22 	.globl _npc_update
+                                     23 	.globl _npc_load_for_current_map
+                                     24 	.globl _dialogue_clear_redraw_flag
+                                     25 	.globl _dialogue_needs_redraw
+                                     26 	.globl _dialogue_is_active
+                                     27 	.globl _dialogue_update
+                                     28 	.globl _assets_load_temp
+                                     29 	.globl _display_off
+                                     30 	.globl _wait_vbl_done
+                                     31 	.globl _joypad
+                                     32 ;--------------------------------------------------------
+                                     33 ; special function registers
+                                     34 ;--------------------------------------------------------
+                                     35 	.area _HRAM
+                                     36 ;--------------------------------------------------------
+                                     37 ; ram data
+                                     38 ;--------------------------------------------------------
+                                     39 	.area _DATA
+    00000000                         40 _previous_joy:
+    00000000                         41 	.ds 1
+    00000001                         42 _camera_meta_x:
+    00000001                         43 	.ds 1
+    00000002                         44 _camera_meta_y:
+    00000002                         45 	.ds 1
+    00000003                         46 _camera_x:
+    00000003                         47 	.ds 2
+    00000005                         48 _camera_y:
+    00000005                         49 	.ds 2
+                                     50 ;--------------------------------------------------------
+                                     51 ; ram data
+                                     52 ;--------------------------------------------------------
+                                     53 	.area _INITIALIZED
+                                     54 ;--------------------------------------------------------
+                                     55 ; absolute external ram data
+                                     56 ;--------------------------------------------------------
+                                     57 	.area _DABS (ABS)
+                                     58 ;--------------------------------------------------------
+                                     59 ; global & static initialisations
+                                     60 ;--------------------------------------------------------
+                                     61 	.area _HOME
+                                     62 	.area _GSINIT
+                                     63 	.area _GSFINAL
+                                     64 	.area _GSINIT
+                                     65 ;--------------------------------------------------------
+                                     66 ; Home
+                                     67 ;--------------------------------------------------------
+                                     68 	.area _HOME
+                                     69 	.area _HOME
+                                     70 ;--------------------------------------------------------
+                                     71 ; code
+                                     72 ;--------------------------------------------------------
+                                     73 	.area _CODE
+                                     74 ;src/main.c:18: static uint16_t clamp_camera_axis(uint16_t player_px, uint8_t map_meta_size, uint8_t screen_px) {
+                                     75 ;	---------------------------------
+                                     76 ; Function clamp_camera_axis
+                                     77 ; ---------------------------------
+    00000000                         78 _clamp_camera_axis:
+    00000000 E8 F6            [16]   79 	add	sp, #-10
+    00000002 F8 08            [12]   80 	ldhl	sp,	#8
+    00000004 73               [ 8]   81 	ld	(hl), e
+    00000005 23               [ 8]   82 	inc	hl
+    00000006 72               [ 8]   83 	ld	(hl), d
+                                     84 ;src/main.c:19: uint16_t map_px = (uint16_t)map_meta_size * META_SIZE;
+    00000007 6F               [ 4]   85 	ld	l, a
+    00000008 26 00            [ 8]   86 	ld	h, #0x00
+    0000000A 29               [ 8]   87 	add	hl, hl
+    0000000B 29               [ 8]   88 	add	hl, hl
+    0000000C 29               [ 8]   89 	add	hl, hl
+    0000000D 29               [ 8]   90 	add	hl, hl
+    0000000E 4D               [ 4]   91 	ld	c, l
+    0000000F 44               [ 4]   92 	ld	b, h
+    00000010 F8 06            [12]   93 	ldhl	sp,	#6
+    00000012 79               [ 4]   94 	ld	a, c
+    00000013 22               [ 8]   95 	ld	(hl+), a
+    00000014 70               [ 8]   96 	ld	(hl), b
+                                     97 ;src/main.c:22: if (map_px <= screen_px) return 0u;
+    00000015 F8 0C            [12]   98 	ldhl	sp,	#12
+    00000017 4E               [ 8]   99 	ld	c, (hl)
+    00000018 06 00            [ 8]  100 	ld	b, #0x00
+    0000001A F8 06            [12]  101 	ldhl	sp,	#6
+    0000001C 79               [ 4]  102 	ld	a, c
+    0000001D 96               [ 8]  103 	sub	a, (hl)
+    0000001E 23               [ 8]  104 	inc	hl
+    0000001F 78               [ 4]  105 	ld	a, b
+    00000020 9E               [ 8]  106 	sbc	a, (hl)
+    00000021 38 06            [12]  107 	jr	C, 00102$
+    00000023 01 00 00         [12]  108 	ld	bc, #0x0000
+    00000026 C3rC0r00         [16]  109 	jp	00108$
+    00000029                        110 00102$:
+                                    111 ;src/main.c:23: if (player_px + 8u <= (screen_px / 2u)) {
+    00000029 F8 08            [12]  112 	ldhl	sp,	#8
+    0000002B 2A               [ 8]  113 	ld	a, (hl+)
+    0000002C 4F               [ 4]  114 	ld	c, a
+    0000002D 46               [ 8]  115 	ld	b, (hl)
+    0000002E 21 08 00         [12]  116 	ld	hl, #0x0008
+    00000031 09               [ 8]  117 	add	hl, bc
+    00000032 33               [ 8]  118 	inc	sp
+    00000033 33               [ 8]  119 	inc	sp
+    00000034 E5               [16]  120 	push	hl
+    00000035 F8 0C            [12]  121 	ldhl	sp,	#12
+    00000037 4E               [ 8]  122 	ld	c, (hl)
+    00000038 06 00            [ 8]  123 	ld	b, #0x00
+    0000003A F8 02            [12]  124 	ldhl	sp,	#2
+    0000003C 79               [ 4]  125 	ld	a, c
+    0000003D 22               [ 8]  126 	ld	(hl+), a
+    0000003E 70               [ 8]  127 	ld	(hl), b
+    0000003F CB 3E            [16]  128 	srl	(hl)
+    00000041 2B               [ 8]  129 	dec	hl
+    00000042 CB 1E            [16]  130 	rr	(hl)
+    00000044 F8 02            [12]  131 	ldhl	sp,	#2
+    00000046 5D               [ 4]  132 	ld	e, l
+    00000047 54               [ 4]  133 	ld	d, h
+    00000048 F8 00            [12]  134 	ldhl	sp,	#0
+    0000004A 1A               [ 8]  135 	ld	a, (de)
+    0000004B 13               [ 8]  136 	inc	de
+    0000004C 96               [ 8]  137 	sub	a, (hl)
+    0000004D 23               [ 8]  138 	inc	hl
+    0000004E 1A               [ 8]  139 	ld	a, (de)
+    0000004F 9E               [ 8]  140 	sbc	a, (hl)
+    00000050 38 07            [12]  141 	jr	C, 00104$
+                                    142 ;src/main.c:24: target = 0u;
+    00000052 AF               [ 4]  143 	xor	a, a
+    00000053 F8 00            [12]  144 	ldhl	sp,	#0
+    00000055 22               [ 8]  145 	ld	(hl+), a
+    00000056 77               [ 8]  146 	ld	(hl), a
+    00000057 18 1A            [12]  147 	jr	00105$
+    00000059                        148 00104$:
+                                    149 ;src/main.c:26: target = player_px + 8u - (screen_px / 2u);
+    00000059 D1               [12]  150 	pop	de
+    0000005A D5               [16]  151 	push	de
+    0000005B F8 02            [12]  152 	ldhl	sp,	#2
+    0000005D 2A               [ 8]  153 	ld	a,	(hl+)
+    0000005E 66               [ 8]  154 	ld	h, (hl)
+    0000005F 6F               [ 4]  155 	ld	l, a
+    00000060 7B               [ 4]  156 	ld	a, e
+    00000061 95               [ 4]  157 	sub	a, l
+    00000062 5F               [ 4]  158 	ld	e, a
+    00000063 7A               [ 4]  159 	ld	a, d
+    00000064 9C               [ 4]  160 	sbc	a, h
+    00000065 F8 05            [12]  161 	ldhl	sp,	#5
+    00000067 32               [ 8]  162 	ld	(hl-), a
+    00000068 73               [ 8]  163 	ld	(hl), e
+    00000069 7E               [ 8]  164 	ld	a, (hl)
+    0000006A F8 00            [12]  165 	ldhl	sp,	#0
+    0000006C 77               [ 8]  166 	ld	(hl), a
+    0000006D F8 05            [12]  167 	ldhl	sp,	#5
+    0000006F 7E               [ 8]  168 	ld	a, (hl)
+    00000070 F8 01            [12]  169 	ldhl	sp,	#1
+    00000072 77               [ 8]  170 	ld	(hl), a
+    00000073                        171 00105$:
+                                    172 ;src/main.c:28: if (target > map_px - screen_px) target = map_px - screen_px;
+    00000073 F8 0C            [12]  173 	ldhl	sp,	#12
+    00000075 4E               [ 8]  174 	ld	c, (hl)
+    00000076 F8 06            [12]  175 	ldhl	sp,	#6
+    00000078 7E               [ 8]  176 	ld	a, (hl)
+    00000079 F8 02            [12]  177 	ldhl	sp,	#2
+    0000007B 77               [ 8]  178 	ld	(hl), a
+    0000007C F8 07            [12]  179 	ldhl	sp,	#7
+    0000007E 7E               [ 8]  180 	ld	a, (hl)
+    0000007F F8 03            [12]  181 	ldhl	sp,	#3
+    00000081 22               [ 8]  182 	ld	(hl+), a
+    00000082 79               [ 4]  183 	ld	a, c
+    00000083 22               [ 8]  184 	ld	(hl+), a
+    00000084 AF               [ 4]  185 	xor	a, a
+    00000085 32               [ 8]  186 	ld	(hl-), a
+    00000086 2B               [ 8]  187 	dec	hl
+    00000087 2B               [ 8]  188 	dec	hl
+    00000088 2A               [ 8]  189 	ld	a, (hl+)
+    00000089 5F               [ 4]  190 	ld	e, a
+    0000008A 2A               [ 8]  191 	ld	a, (hl+)
+    0000008B 57               [ 4]  192 	ld	d, a
+    0000008C 2A               [ 8]  193 	ld	a,	(hl+)
+    0000008D 66               [ 8]  194 	ld	h, (hl)
+    0000008E 6F               [ 4]  195 	ld	l, a
+    0000008F 7B               [ 4]  196 	ld	a, e
+    00000090 95               [ 4]  197 	sub	a, l
+    00000091 5F               [ 4]  198 	ld	e, a
+    00000092 7A               [ 4]  199 	ld	a, d
+    00000093 9C               [ 4]  200 	sbc	a, h
+    00000094 F8 07            [12]  201 	ldhl	sp,	#7
+    00000096 32               [ 8]  202 	ld	(hl-), a
+    00000097 73               [ 8]  203 	ld	(hl), e
+    00000098 F8 00            [12]  204 	ldhl	sp,	#0
+    0000009A 7E               [ 8]  205 	ld	a, (hl)
+    0000009B F8 04            [12]  206 	ldhl	sp,	#4
+    0000009D 77               [ 8]  207 	ld	(hl), a
+    0000009E F8 01            [12]  208 	ldhl	sp,	#1
+    000000A0 7E               [ 8]  209 	ld	a, (hl)
+    000000A1 F8 05            [12]  210 	ldhl	sp,	#5
+    000000A3 77               [ 8]  211 	ld	(hl), a
+    000000A4 F8 06            [12]  212 	ldhl	sp,	#6
+    000000A6 5D               [ 4]  213 	ld	e, l
+    000000A7 54               [ 4]  214 	ld	d, h
+    000000A8 F8 04            [12]  215 	ldhl	sp,	#4
+    000000AA 1A               [ 8]  216 	ld	a, (de)
+    000000AB 13               [ 8]  217 	inc	de
+    000000AC 96               [ 8]  218 	sub	a, (hl)
+    000000AD 23               [ 8]  219 	inc	hl
+    000000AE 1A               [ 8]  220 	ld	a, (de)
+    000000AF 9E               [ 8]  221 	sbc	a, (hl)
+    000000B0 30 0C            [12]  222 	jr	NC, 00107$
+    000000B2 F8 06            [12]  223 	ldhl	sp,	#6
+    000000B4 7E               [ 8]  224 	ld	a, (hl)
+    000000B5 F8 00            [12]  225 	ldhl	sp,	#0
+    000000B7 77               [ 8]  226 	ld	(hl), a
+    000000B8 F8 07            [12]  227 	ldhl	sp,	#7
+    000000BA 7E               [ 8]  228 	ld	a, (hl)
+    000000BB F8 01            [12]  229 	ldhl	sp,	#1
+    000000BD 77               [ 8]  230 	ld	(hl), a
+    000000BE                        231 00107$:
+                                    232 ;src/main.c:29: return target;
+    000000BE C1               [12]  233 	pop	bc
+    000000BF C5               [16]  234 	push	bc
+    000000C0                        235 00108$:
+                                    236 ;src/main.c:30: }
+    000000C0 E8 0A            [16]  237 	add	sp, #10
+    000000C2 E1               [12]  238 	pop	hl
+    000000C3 33               [ 8]  239 	inc	sp
+    000000C4 E9               [ 4]  240 	jp	(hl)
+                                    241 ;src/main.c:32: static void update_camera(void) {
+                                    242 ;	---------------------------------
+                                    243 ; Function update_camera
+                                    244 ; ---------------------------------
+    000000C5                        245 _update_camera:
+                                    246 ;src/main.c:33: camera_x = clamp_camera_axis(player.x, current_map->width, 160u);
+    000000C5 FAr00r00         [16]  247 	ld	a, (_current_map)
+    000000C8 21r01r00         [12]  248 	ld	hl, #_current_map + 1
+    000000CB 66               [ 8]  249 	ld	h, (hl)
+    000000CC 6F               [ 4]  250 	ld	l, a
+    000000CD 23               [ 8]  251 	inc	hl
+    000000CE 23               [ 8]  252 	inc	hl
+    000000CF 23               [ 8]  253 	inc	hl
+    000000D0 4E               [ 8]  254 	ld	c, (hl)
+    000000D1 21r00r00         [12]  255 	ld	hl, #_player
+    000000D4 2A               [ 8]  256 	ld	a, (hl+)
+    000000D5 47               [ 4]  257 	ld	b, a
+    000000D6 6E               [ 8]  258 	ld	l, (hl)
+    000000D7 3E A0            [ 8]  259 	ld	a, #0xa0
+    000000D9 F5               [16]  260 	push	af
+    000000DA 33               [ 8]  261 	inc	sp
+    000000DB 79               [ 4]  262 	ld	a, c
+    000000DC 58               [ 4]  263 	ld	e, b
+    000000DD 55               [ 4]  264 	ld	d, l
+    000000DE CDr00r00         [24]  265 	call	_clamp_camera_axis
+    000000E1 21r03r00         [12]  266 	ld	hl, #_camera_x
+    000000E4 79               [ 4]  267 	ld	a, c
+    000000E5 22               [ 8]  268 	ld	(hl+), a
+    000000E6 70               [ 8]  269 	ld	(hl), b
+                                    270 ;src/main.c:34: camera_y = clamp_camera_axis(player.y, current_map->height, 144u);
+    000000E7 FAr00r00         [16]  271 	ld	a, (_current_map)
+    000000EA 21r01r00         [12]  272 	ld	hl, #_current_map + 1
+    000000ED 66               [ 8]  273 	ld	h, (hl)
+    000000EE 6F               [ 4]  274 	ld	l, a
+    000000EF 11 04 00         [12]  275 	ld	de, #0x0004
+    000000F2 19               [ 8]  276 	add	hl, de
+    000000F3 7E               [ 8]  277 	ld	a, (hl)
+    000000F4 21r02r00         [12]  278 	ld	hl, #_player + 2
+    000000F7 4E               [ 8]  279 	ld	c, (hl)
+    000000F8 23               [ 8]  280 	inc	hl
+    000000F9 46               [ 8]  281 	ld	b, (hl)
+    000000FA 26 90            [ 8]  282 	ld	h, #0x90
+    000000FC E5               [16]  283 	push	hl
+    000000FD 33               [ 8]  284 	inc	sp
+    000000FE 59               [ 4]  285 	ld	e, c
+    000000FF 50               [ 4]  286 	ld	d, b
+    00000100 CDr00r00         [24]  287 	call	_clamp_camera_axis
+    00000103 21r05r00         [12]  288 	ld	hl, #_camera_y
+    00000106 79               [ 4]  289 	ld	a, c
+    00000107 22               [ 8]  290 	ld	(hl+), a
+    00000108 70               [ 8]  291 	ld	(hl), b
+                                    292 ;src/main.c:35: camera_meta_x = (uint8_t)(camera_x / META_SIZE);
+    00000109 FAr03r00         [16]  293 	ld	a, (_camera_x)
+    0000010C 6F               [ 4]  294 	ld	l, a
+    0000010D FAr04r00         [16]  295 	ld	a, (_camera_x + 1)
+    00000110 67               [ 4]  296 	ld	h, a
+    00000111 29               [ 8]  297 	add	hl, hl
+    00000112 29               [ 8]  298 	add	hl, hl
+    00000113 29               [ 8]  299 	add	hl, hl
+    00000114 29               [ 8]  300 	add	hl, hl
+    00000115 7C               [ 4]  301 	ld	a, h
+    00000116 EAr01r00         [16]  302 	ld	(_camera_meta_x), a
+                                    303 ;src/main.c:36: camera_meta_y = (uint8_t)(camera_y / META_SIZE);
+    00000119 FAr05r00         [16]  304 	ld	a, (_camera_y)
+    0000011C 6F               [ 4]  305 	ld	l, a
+    0000011D FAr06r00         [16]  306 	ld	a, (_camera_y + 1)
+    00000120 67               [ 4]  307 	ld	h, a
+    00000121 29               [ 8]  308 	add	hl, hl
+    00000122 29               [ 8]  309 	add	hl, hl
+    00000123 29               [ 8]  310 	add	hl, hl
+    00000124 29               [ 8]  311 	add	hl, hl
+    00000125 7C               [ 4]  312 	ld	a, h
+    00000126 EAr02r00         [16]  313 	ld	(_camera_meta_y), a
+                                    314 ;src/main.c:38: renderer_set_camera((uint8_t)camera_x, (uint8_t)camera_y);
+    00000129 FAr05r00         [16]  315 	ld	a, (_camera_y)
+    0000012C 5F               [ 4]  316 	ld	e, a
+    0000012D FAr03r00         [16]  317 	ld	a, (_camera_x)
+                                    318 ;src/main.c:39: }
+    00000130 C3r00r00         [16]  319 	jp	_renderer_set_camera
+                                    320 ;src/main.c:41: static void load_map_at(uint8_t map_id, uint8_t x, uint8_t y, Direction dir) {
+                                    321 ;	---------------------------------
+                                    322 ; Function load_map_at
+                                    323 ; ---------------------------------
+    00000133                        324 _load_map_at:
+    00000133 3B               [ 8]  325 	dec	sp
+    00000134 F8 00            [12]  326 	ldhl	sp,	#0
+    00000136 73               [ 8]  327 	ld	(hl), e
+                                    328 ;src/main.c:42: map_system_load(map_id);
+    00000137 CDr00r00         [24]  329 	call	_map_system_load
+                                    330 ;src/main.c:43: npc_load_for_current_map();
+    0000013A CDr00r00         [24]  331 	call	_npc_load_for_current_map
+                                    332 ;src/main.c:44: player_spawn(x, y, dir);
+    0000013D F8 04            [12]  333 	ldhl	sp,	#4
+    0000013F 3A               [ 8]  334 	ld	a, (hl-)
+    00000140 F5               [16]  335 	push	af
+    00000141 33               [ 8]  336 	inc	sp
+    00000142 5E               [ 8]  337 	ld	e, (hl)
+    00000143 F8 01            [12]  338 	ldhl	sp,	#1
+    00000145 7E               [ 8]  339 	ld	a, (hl)
+    00000146 CDr00r00         [24]  340 	call	_player_spawn
+                                    341 ;src/main.c:45: update_camera();
+    00000149 CDrC5r00         [24]  342 	call	_update_camera
+                                    343 ;src/main.c:46: renderer_draw_map(current_map, camera_meta_x, camera_meta_y);
+    0000014C FAr02r00         [16]  344 	ld	a, (_camera_meta_y)
+    0000014F F5               [16]  345 	push	af
+    00000150 33               [ 8]  346 	inc	sp
+    00000151 FAr01r00         [16]  347 	ld	a, (_camera_meta_x)
+    00000154 21r00r00         [12]  348 	ld	hl, #_current_map
+    00000157 5E               [ 8]  349 	ld	e, (hl)
+    00000158 23               [ 8]  350 	inc	hl
+    00000159 56               [ 8]  351 	ld	d, (hl)
+    0000015A CDr00r00         [24]  352 	call	_renderer_draw_map
+                                    353 ;src/main.c:47: }
+    0000015D 33               [ 8]  354 	inc	sp
+    0000015E E1               [12]  355 	pop	hl
+    0000015F F1               [12]  356 	pop	af
+    00000160 E9               [ 4]  357 	jp	(hl)
+                                    358 ;src/main.c:49: void main(void) {
+                                    359 ;	---------------------------------
+                                    360 ; Function main
+                                    361 ; ---------------------------------
+    00000161                        362 _main::
+    00000161 E8 FC            [16]  363 	add	sp, #-4
+                                    364 ;src/main.c:50: DISPLAY_OFF;
+    00000163 CDr00r00         [24]  365 	call	_display_off
+                                    366 ;src/main.c:51: assets_load_temp();
+    00000166 CDr00r00         [24]  367 	call	_assets_load_temp
+                                    368 ;src/main.c:52: renderer_init();
+    00000169 CDr00r00         [24]  369 	call	_renderer_init
+                                    370 ;src/main.c:54: load_map_at(MAP_VILLAGE, maps_get(MAP_VILLAGE)->spawn_x, maps_get(MAP_VILLAGE)->spawn_y, maps_get(MAP_VILLAGE)->spawn_dir);
+    0000016C AF               [ 4]  371 	xor	a, a
+    0000016D CDr00r00         [24]  372 	call	_maps_get
+    00000170 21 14 00         [12]  373 	ld	hl, #0x0014
+    00000173 09               [ 8]  374 	add	hl, bc
+    00000174 56               [ 8]  375 	ld	d, (hl)
+    00000175 D5               [16]  376 	push	de
+    00000176 AF               [ 4]  377 	xor	a, a
+    00000177 CDr00r00         [24]  378 	call	_maps_get
+    0000017A D1               [12]  379 	pop	de
+    0000017B 21 13 00         [12]  380 	ld	hl, #0x0013
+    0000017E 09               [ 8]  381 	add	hl, bc
+    0000017F 5E               [ 8]  382 	ld	e, (hl)
+    00000180 D5               [16]  383 	push	de
+    00000181 AF               [ 4]  384 	xor	a, a
+    00000182 CDr00r00         [24]  385 	call	_maps_get
+    00000185 D1               [12]  386 	pop	de
+    00000186 21 12 00         [12]  387 	ld	hl, #0x0012
+    00000189 09               [ 8]  388 	add	hl, bc
+    0000018A 7E               [ 8]  389 	ld	a, (hl)
+    0000018B D5               [16]  390 	push	de
+    0000018C 33               [ 8]  391 	inc	sp
+    0000018D 63               [ 4]  392 	ld	h, e
+    0000018E E5               [16]  393 	push	hl
+    0000018F 33               [ 8]  394 	inc	sp
+    00000190 5F               [ 4]  395 	ld	e, a
+    00000191 AF               [ 4]  396 	xor	a, a
+    00000192 CDr33r01         [24]  397 	call	_load_map_at
+                                    398 ;src/main.c:56: while (1) {
+    00000195                        399 00113$:
+                                    400 ;src/main.c:57: uint8_t joy = joypad();
+    00000195 CDr00r00         [24]  401 	call	_joypad
+    00000198 F8 00            [12]  402 	ldhl	sp,	#0
+    0000019A 77               [ 8]  403 	ld	(hl), a
+                                    404 ;src/main.c:58: uint8_t pressed = joy & ~previous_joy;
+    0000019B FAr00r00         [16]  405 	ld	a, (#_previous_joy)
+    0000019E 2F               [ 4]  406 	cpl
+    0000019F 4F               [ 4]  407 	ld	c, a
+    000001A0 F8 00            [12]  408 	ldhl	sp,	#0
+    000001A2 7E               [ 8]  409 	ld	a, (hl)
+    000001A3 A1               [ 4]  410 	and	a, c
+    000001A4 F8 03            [12]  411 	ldhl	sp,	#3
+                                    412 ;src/main.c:59: uint8_t redraw_map = 0u;
+    000001A6 32               [ 8]  413 	ld	(hl-), a
+    000001A7 36 00            [12]  414 	ld	(hl), #0x00
+                                    415 ;src/main.c:61: if (dialogue_is_active()) {
+    000001A9 CDr00r00         [24]  416 	call	_dialogue_is_active
+    000001AC B7               [ 4]  417 	or	a, a
+    000001AD 28 08            [12]  418 	jr	Z, 00106$
+                                    419 ;src/main.c:62: dialogue_update(pressed);
+    000001AF F8 03            [12]  420 	ldhl	sp,	#3
+    000001B1 7E               [ 8]  421 	ld	a, (hl)
+    000001B2 CDr00r00         [24]  422 	call	_dialogue_update
+    000001B5 18 2F            [12]  423 	jr	00107$
+    000001B7                        424 00106$:
+                                    425 ;src/main.c:64: player_update(joy);
+    000001B7 F8 00            [12]  426 	ldhl	sp,	#0
+    000001B9 7E               [ 8]  427 	ld	a, (hl)
+    000001BA CDr00r00         [24]  428 	call	_player_update
+                                    429 ;src/main.c:65: npc_update();
+    000001BD CDr00r00         [24]  430 	call	_npc_update
+                                    431 ;src/main.c:66: if (pressed & J_A) {
+    000001C0 E5               [16]  432 	push	hl
+    000001C1 F8 05            [12]  433 	ldhl	sp,	#5
+    000001C3 CB 66            [12]  434 	bit	4, (hl)
+    000001C5 E1               [12]  435 	pop	hl
+    000001C6 28 1E            [12]  436 	jr	Z, 00107$
+                                    437 ;src/main.c:67: uint8_t map_before = current_map->id;
+    000001C8 21r00r00         [12]  438 	ld	hl, #_current_map
+    000001CB 2A               [ 8]  439 	ld	a,	(hl+)
+    000001CC 66               [ 8]  440 	ld	h, (hl)
+    000001CD 6F               [ 4]  441 	ld	l, a
+    000001CE 7E               [ 8]  442 	ld	a, (hl)
+    000001CF F8 03            [12]  443 	ldhl	sp,	#3
+    000001D1 77               [ 8]  444 	ld	(hl), a
+                                    445 ;src/main.c:68: player_try_interact();
+    000001D2 CDr00r00         [24]  446 	call	_player_try_interact
+                                    447 ;src/main.c:69: if (current_map->id != map_before) {
+    000001D5 21r00r00         [12]  448 	ld	hl, #_current_map
+    000001D8 2A               [ 8]  449 	ld	a,	(hl+)
+    000001D9 66               [ 8]  450 	ld	h, (hl)
+    000001DA 6F               [ 4]  451 	ld	l, a
+    000001DB 4E               [ 8]  452 	ld	c, (hl)
+    000001DC F8 03            [12]  453 	ldhl	sp,	#3
+    000001DE 7E               [ 8]  454 	ld	a, (hl)
+    000001DF 91               [ 4]  455 	sub	a, c
+    000001E0 28 04            [12]  456 	jr	Z, 00107$
+                                    457 ;src/main.c:70: redraw_map = 1u;
+    000001E2 F8 02            [12]  458 	ldhl	sp,	#2
+    000001E4 36 01            [12]  459 	ld	(hl), #0x01
+    000001E6                        460 00107$:
+                                    461 ;src/main.c:75: update_camera();
+    000001E6 CDrC5r00         [24]  462 	call	_update_camera
+                                    463 ;src/main.c:76: if (dialogue_needs_redraw()) {
+    000001E9 CDr00r00         [24]  464 	call	_dialogue_needs_redraw
+    000001EC B7               [ 4]  465 	or	a, a
+    000001ED 28 07            [12]  466 	jr	Z, 00109$
+                                    467 ;src/main.c:77: redraw_map = 1u;
+    000001EF F8 02            [12]  468 	ldhl	sp,	#2
+    000001F1 36 01            [12]  469 	ld	(hl), #0x01
+                                    470 ;src/main.c:78: dialogue_clear_redraw_flag();
+    000001F3 CDr00r00         [24]  471 	call	_dialogue_clear_redraw_flag
+    000001F6                        472 00109$:
+                                    473 ;src/main.c:80: if (redraw_map) renderer_draw_map(current_map, camera_meta_x, camera_meta_y);
+    000001F6 F8 02            [12]  474 	ldhl	sp,	#2
+    000001F8 7E               [ 8]  475 	ld	a, (hl)
+    000001F9 B7               [ 4]  476 	or	a, a
+    000001FA 28 11            [12]  477 	jr	Z, 00111$
+    000001FC FAr02r00         [16]  478 	ld	a, (_camera_meta_y)
+    000001FF F5               [16]  479 	push	af
+    00000200 33               [ 8]  480 	inc	sp
+    00000201 FAr01r00         [16]  481 	ld	a, (_camera_meta_x)
+    00000204 21r00r00         [12]  482 	ld	hl, #_current_map
+    00000207 5E               [ 8]  483 	ld	e, (hl)
+    00000208 23               [ 8]  484 	inc	hl
+    00000209 56               [ 8]  485 	ld	d, (hl)
+    0000020A CDr00r00         [24]  486 	call	_renderer_draw_map
+    0000020D                        487 00111$:
+                                    488 ;src/main.c:82: renderer_draw_player(player.x, player.y, camera_x, camera_y, player_sprite_frame());
+    0000020D CDr00r00         [24]  489 	call	_player_sprite_frame
+    00000210 F8 01            [12]  490 	ldhl	sp,	#1
+    00000212 77               [ 8]  491 	ld	(hl), a
+    00000213 21r02r00         [12]  492 	ld	hl, #(_player + 2)
+    00000216 2A               [ 8]  493 	ld	a, (hl+)
+    00000217 4F               [ 4]  494 	ld	c, a
+    00000218 46               [ 8]  495 	ld	b, (hl)
+    00000219 11r00r00         [12]  496 	ld	de, #_player
+    0000021C 1A               [ 8]  497 	ld	a, (de)
+    0000021D F8 02            [12]  498 	ldhl	sp,	#2
+    0000021F 22               [ 8]  499 	ld	(hl+), a
+    00000220 13               [ 8]  500 	inc	de
+    00000221 1A               [ 8]  501 	ld	a, (de)
+    00000222 32               [ 8]  502 	ld	(hl-), a
+    00000223 2B               [ 8]  503 	dec	hl
+    00000224 7E               [ 8]  504 	ld	a, (hl)
+    00000225 F5               [16]  505 	push	af
+    00000226 33               [ 8]  506 	inc	sp
+    00000227 FAr05r00         [16]  507 	ld	a, (_camera_y)
+    0000022A 5F               [ 4]  508 	ld	e, a
+    0000022B 21r06r00         [12]  509 	ld	hl, #_camera_y + 1
+    0000022E 56               [ 8]  510 	ld	d, (hl)
+    0000022F D5               [16]  511 	push	de
+    00000230 FAr03r00         [16]  512 	ld	a, (_camera_x)
+    00000233 5F               [ 4]  513 	ld	e, a
+    00000234 21r04r00         [12]  514 	ld	hl, #_camera_x + 1
+    00000237 56               [ 8]  515 	ld	d, (hl)
+    00000238 D5               [16]  516 	push	de
+    00000239 F8 07            [12]  517 	ldhl	sp,	#7
+    0000023B 2A               [ 8]  518 	ld	a, (hl+)
+    0000023C 5F               [ 4]  519 	ld	e, a
+    0000023D 56               [ 8]  520 	ld	d, (hl)
+    0000023E CDr00r00         [24]  521 	call	_renderer_draw_player
+                                    522 ;src/main.c:83: npc_draw(camera_x, camera_y);
+    00000241 FAr05r00         [16]  523 	ld	a, (_camera_y)
+    00000244 4F               [ 4]  524 	ld	c, a
+    00000245 21r06r00         [12]  525 	ld	hl, #_camera_y + 1
+    00000248 46               [ 8]  526 	ld	b, (hl)
+    00000249 FAr03r00         [16]  527 	ld	a, (_camera_x)
+    0000024C 5F               [ 4]  528 	ld	e, a
+    0000024D 21r04r00         [12]  529 	ld	hl, #_camera_x + 1
+    00000250 56               [ 8]  530 	ld	d, (hl)
+    00000251 CDr00r00         [24]  531 	call	_npc_draw
+                                    532 ;src/main.c:85: previous_joy = joy;
+    00000254 F8 00            [12]  533 	ldhl	sp,	#0
+    00000256 7E               [ 8]  534 	ld	a, (hl)
+    00000257 EAr00r00         [16]  535 	ld	(#_previous_joy),a
+                                    536 ;src/main.c:86: wait_vbl_done();
+    0000025A CDr00r00         [24]  537 	call	_wait_vbl_done
+    0000025D C3r95r01         [16]  538 	jp	00113$
+                                    539 ;src/main.c:88: }
+    00000260 E8 04            [16]  540 	add	sp, #4
+    00000262 C9               [16]  541 	ret
+                                    542 	.area _CODE
+                                    543 	.area _INITIALIZER
+                                    544 	.area _CABS (ABS)

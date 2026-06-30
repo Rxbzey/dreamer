@@ -1,0 +1,65 @@
+#ifndef ASSET_IDS_H
+#define ASSET_IDS_H
+
+typedef enum MetatileId {
+    MT_GRASS = 0,
+    MT_PATH,
+    MT_TREE,
+    MT_FLOWER,
+    MT_ROCK,
+    MT_FENCE_H,
+    MT_FENCE_V,
+    MT_SIGN,
+    MT_WATER,
+    MT_HOUSE_ROOF_L,
+    MT_HOUSE_ROOF_M,
+    MT_HOUSE_ROOF_R,
+    MT_HOUSE_WALL_L,
+    MT_HOUSE_WALL_M,
+    MT_HOUSE_WALL_R,
+    MT_HOUSE_DOOR,
+    MT_FLOOR,
+    MT_WALL,
+    MT_RUG,
+    MT_BED,
+    MT_TABLE,
+    MT_POT,
+    MT_HOUSE_00,
+    MT_HOUSE_01,
+    MT_HOUSE_02,
+    MT_HOUSE_03,
+    MT_HOUSE_10,
+    MT_HOUSE_11,
+    MT_HOUSE_12,
+    MT_HOUSE_13,
+    MT_HOUSE_20,
+    MT_HOUSE_21,
+    MT_HOUSE_22,
+    MT_HOUSE_23,
+    MT_HOUSE_30,
+    MT_HOUSE_31,
+    MT_HOUSE_32,
+    MT_HOUSE_33,
+    MT_HOUSE_40,
+    MT_HOUSE_41,
+    MT_HOUSE_42,
+    MT_HOUSE_43,
+    MT_COUNT
+} MetatileId;
+
+typedef enum SpriteAssetId {
+    SPR_PLAYER_DOWN_0 = 0,
+    SPR_PLAYER_DOWN_1,
+    SPR_PLAYER_UP_0,
+    SPR_PLAYER_UP_1,
+    SPR_PLAYER_RIGHT_0,
+    SPR_PLAYER_RIGHT_1,
+    SPR_PLAYER_LEFT_0,
+    SPR_PLAYER_LEFT_1,
+    SPR_NPC_ELDER = 72,
+    SPR_NPC_MERCHANT = 74,
+    SPR_NPC_CHILD = 76,
+    SPR_NPC_VILLAGER = 78
+} SpriteAssetId;
+
+#endif

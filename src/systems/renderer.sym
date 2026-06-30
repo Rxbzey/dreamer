@@ -1,0 +1,54 @@
+ASxxxx Assembler V02.00 + NoICE + SDCC mods  (GameBoy)                  Page 1
+Hexadecimal [32-Bits]
+
+Symbol Table
+
+    .__.$$$.                                                    =   00002710 L
+    .__.ABS.                                                    =   00000000 G
+    .__.CPU.                                                    =   00000000 L
+    .__.H$L.                                                    =   00000000 L
+    _LCDC_REG                                                       ******** GX
+    _SCX_REG                                                        ******** GX
+    _SCY_REG                                                        ******** GX
+    _VBK_REG                                                        ******** GX
+    _WX_REG                                                         ******** GX
+    _WY_REG                                                         ******** GX
+    ___current_base_prop                                            ******** GX
+    ___current_base_tile                                            ******** GX
+    ___current_metasprite                                           ******** GX
+    ___move_metasprite                                              ******** GX
+    __cpu                                                           ******** GX
+    __mulint                                                        ******** GX
+    _dialogue_ui_tile_for_char                                      ******** GX
+    _red_player_metasprites                                         ******** GX
+  0 _renderer_draw_dialog_text                                      00000297 GR
+  0 _renderer_draw_map                                              0000001F GR
+  0 _renderer_draw_npc                                              00000172 GR
+  0 _renderer_draw_player                                           0000013B GR
+  0 _renderer_hide_dialog_box                                       00000290 GR
+  0 _renderer_hide_unused_sprites                                   000001B1 GR
+  0 _renderer_init                                                  00000000 GR
+  0 _renderer_set_camera                                            00000135 GR
+  0 _renderer_show_dialog_box                                       000001C5 GR
+    _set_bkg_tiles                                                  ******** GX
+    _set_win_tiles                                                  ******** GX
+    _shadow_OAM                                                     ******** GX
+    _temp_metatiles                                                 ******** GX
+
+
+ASxxxx Assembler V02.00 + NoICE + SDCC mods  (GameBoy)                  Page 2
+Hexadecimal [32-Bits]
+
+Area Table
+
+   0 _CODE                                      size      37F   flags    0
+   1 _HRAM                                      size        0   flags    0
+   2 _DATA                                      size        0   flags    0
+   3 _INITIALIZED                               size        0   flags    0
+   4 _DABS                                      size        0   flags    8
+   5 _HOME                                      size        0   flags    0
+   6 _GSINIT                                    size        0   flags    0
+   7 _GSFINAL                                   size        0   flags    0
+   8 _INITIALIZER                               size        0   flags    0
+   9 _CABS                                      size        0   flags    8
+

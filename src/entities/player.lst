@@ -1,0 +1,951 @@
+                                      1 ;--------------------------------------------------------
+                                      2 ; File Created by SDCC : free open source ISO C Compiler
+                                      3 ; Version 4.5.1 #15267 (Mac OS X x86_64)
+                                      4 ;--------------------------------------------------------
+                                      5 	.module player
+                                      6 	
+                                      7 ;--------------------------------------------------------
+                                      8 ; Public variables in this module
+                                      9 ;--------------------------------------------------------
+                                     10 	.globl _map_pixel_is_blocked
+                                     11 	.globl _map_system_load
+                                     12 	.globl _npc_try_dialogue
+                                     13 	.globl _npc_blocks_box
+                                     14 	.globl _npc_load_for_current_map
+                                     15 	.globl _dialogue_start
+                                     16 	.globl _player
+                                     17 	.globl _player_spawn
+                                     18 	.globl _player_update
+                                     19 	.globl _player_try_interact
+                                     20 	.globl _player_sprite_frame
+                                     21 ;--------------------------------------------------------
+                                     22 ; special function registers
+                                     23 ;--------------------------------------------------------
+                                     24 	.area _HRAM
+                                     25 ;--------------------------------------------------------
+                                     26 ; ram data
+                                     27 ;--------------------------------------------------------
+                                     28 	.area _DATA
+    00000000                         29 _player::
+    00000000                         30 	.ds 7
+                                     31 ;--------------------------------------------------------
+                                     32 ; ram data
+                                     33 ;--------------------------------------------------------
+                                     34 	.area _INITIALIZED
+                                     35 ;--------------------------------------------------------
+                                     36 ; absolute external ram data
+                                     37 ;--------------------------------------------------------
+                                     38 	.area _DABS (ABS)
+                                     39 ;--------------------------------------------------------
+                                     40 ; global & static initialisations
+                                     41 ;--------------------------------------------------------
+                                     42 	.area _HOME
+                                     43 	.area _GSINIT
+                                     44 	.area _GSFINAL
+                                     45 	.area _GSINIT
+                                     46 ;--------------------------------------------------------
+                                     47 ; Home
+                                     48 ;--------------------------------------------------------
+                                     49 	.area _HOME
+                                     50 	.area _HOME
+                                     51 ;--------------------------------------------------------
+                                     52 ; code
+                                     53 ;--------------------------------------------------------
+                                     54 	.area _CODE
+                                     55 ;src/entities/player.c:12: static uint8_t can_stand_at(uint16_t x, uint16_t y) {
+                                     56 ;	---------------------------------
+                                     57 ; Function can_stand_at
+                                     58 ; ---------------------------------
+    00000000                         59 _can_stand_at:
+    00000000 E8 F8            [16]   60 	add	sp, #-8
+    00000002 F8 06            [12]   61 	ldhl	sp,	#6
+    00000004 79               [ 4]   62 	ld	a, c
+    00000005 22               [ 8]   63 	ld	(hl+), a
+    00000006 70               [ 8]   64 	ld	(hl), b
+                                     65 ;src/entities/player.c:13: uint16_t left = x + 4u;
+    00000007 21 04 00         [12]   66 	ld	hl, #0x0004
+    0000000A 19               [ 8]   67 	add	hl, de
+    0000000B 4D               [ 4]   68 	ld	c, l
+    0000000C 7C               [ 4]   69 	ld	a, h
+    0000000D F8 00            [12]   70 	ldhl	sp,	#0
+    0000000F 71               [ 8]   71 	ld	(hl), c
+    00000010 23               [ 8]   72 	inc	hl
+    00000011 77               [ 8]   73 	ld	(hl), a
+                                     74 ;src/entities/player.c:14: uint16_t right = x + 11u;
+    00000012 21 0B 00         [12]   75 	ld	hl, #0x000b
+    00000015 19               [ 8]   76 	add	hl, de
+    00000016 5D               [ 4]   77 	ld	e, l
+    00000017 54               [ 4]   78 	ld	d, h
+                                     79 ;src/entities/player.c:15: uint16_t top = y + 9u;
+    00000018 F8 06            [12]   80 	ldhl	sp,	#6
+    0000001A 2A               [ 8]   81 	ld	a, (hl+)
+    0000001B 4F               [ 4]   82 	ld	c, a
+    0000001C 46               [ 8]   83 	ld	b, (hl)
+    0000001D 21 09 00         [12]   84 	ld	hl, #0x0009
+    00000020 09               [ 8]   85 	add	hl, bc
+    00000021 E5               [16]   86 	push	hl
+    00000022 7D               [ 4]   87 	ld	a, l
+    00000023 F8 06            [12]   88 	ldhl	sp,	#6
+    00000025 77               [ 8]   89 	ld	(hl), a
+    00000026 E1               [12]   90 	pop	hl
+    00000027 7C               [ 4]   91 	ld	a, h
+    00000028 F8 05            [12]   92 	ldhl	sp,	#5
+    0000002A 32               [ 8]   93 	ld	(hl-), a
+    0000002B 3A               [ 8]   94 	ld	a, (hl-)
+    0000002C 2B               [ 8]   95 	dec	hl
+    0000002D 77               [ 8]   96 	ld	(hl), a
+    0000002E F8 05            [12]   97 	ldhl	sp,	#5
+    00000030 3A               [ 8]   98 	ld	a, (hl-)
+    00000031 2B               [ 8]   99 	dec	hl
+    00000032 77               [ 8]  100 	ld	(hl), a
+                                    101 ;src/entities/player.c:16: uint16_t bottom = y + 15u;
+    00000033 21 0F 00         [12]  102 	ld	hl, #0x000f
+    00000036 09               [ 8]  103 	add	hl, bc
+    00000037 4D               [ 4]  104 	ld	c, l
+    00000038 7C               [ 4]  105 	ld	a, h
+    00000039 F8 04            [12]  106 	ldhl	sp,	#4
+    0000003B 71               [ 8]  107 	ld	(hl), c
+    0000003C 23               [ 8]  108 	inc	hl
+    0000003D 77               [ 8]  109 	ld	(hl), a
+                                    110 ;src/entities/player.c:18: if (map_pixel_is_blocked(left, top)) return 0u;
+    0000003E D5               [16]  111 	push	de
+    0000003F F8 04            [12]  112 	ldhl	sp,	#4
+    00000041 2A               [ 8]  113 	ld	a, (hl+)
+    00000042 4F               [ 4]  114 	ld	c, a
+    00000043 46               [ 8]  115 	ld	b, (hl)
+    00000044 F8 02            [12]  116 	ldhl	sp,	#2
+    00000046 2A               [ 8]  117 	ld	a, (hl+)
+    00000047 5F               [ 4]  118 	ld	e, a
+    00000048 56               [ 8]  119 	ld	d, (hl)
+    00000049 CDr00r00         [24]  120 	call	_map_pixel_is_blocked
+    0000004C D1               [12]  121 	pop	de
+    0000004D B7               [ 4]  122 	or	a, a
+    0000004E 28 03            [12]  123 	jr	Z, 00102$
+    00000050 AF               [ 4]  124 	xor	a, a
+    00000051 18 51            [12]  125 	jr	00111$
+    00000053                        126 00102$:
+                                    127 ;src/entities/player.c:19: if (map_pixel_is_blocked(right, top)) return 0u;
+    00000053 D5               [16]  128 	push	de
+    00000054 F8 04            [12]  129 	ldhl	sp,	#4
+    00000056 2A               [ 8]  130 	ld	a, (hl+)
+    00000057 4F               [ 4]  131 	ld	c, a
+    00000058 46               [ 8]  132 	ld	b, (hl)
+    00000059 CDr00r00         [24]  133 	call	_map_pixel_is_blocked
+    0000005C D1               [12]  134 	pop	de
+    0000005D B7               [ 4]  135 	or	a, a
+    0000005E 28 03            [12]  136 	jr	Z, 00104$
+    00000060 AF               [ 4]  137 	xor	a, a
+    00000061 18 41            [12]  138 	jr	00111$
+    00000063                        139 00104$:
+                                    140 ;src/entities/player.c:20: if (map_pixel_is_blocked(left, bottom)) return 0u;
+    00000063 D5               [16]  141 	push	de
+    00000064 F8 06            [12]  142 	ldhl	sp,	#6
+    00000066 2A               [ 8]  143 	ld	a, (hl+)
+    00000067 4F               [ 4]  144 	ld	c, a
+    00000068 46               [ 8]  145 	ld	b, (hl)
+    00000069 F8 02            [12]  146 	ldhl	sp,	#2
+    0000006B 2A               [ 8]  147 	ld	a, (hl+)
+    0000006C 5F               [ 4]  148 	ld	e, a
+    0000006D 56               [ 8]  149 	ld	d, (hl)
+    0000006E CDr00r00         [24]  150 	call	_map_pixel_is_blocked
+    00000071 D1               [12]  151 	pop	de
+    00000072 B7               [ 4]  152 	or	a, a
+    00000073 28 03            [12]  153 	jr	Z, 00106$
+    00000075 AF               [ 4]  154 	xor	a, a
+    00000076 18 2C            [12]  155 	jr	00111$
+    00000078                        156 00106$:
+                                    157 ;src/entities/player.c:21: if (map_pixel_is_blocked(right, bottom)) return 0u;
+    00000078 D5               [16]  158 	push	de
+    00000079 F8 06            [12]  159 	ldhl	sp,	#6
+    0000007B 2A               [ 8]  160 	ld	a, (hl+)
+    0000007C 4F               [ 4]  161 	ld	c, a
+    0000007D 46               [ 8]  162 	ld	b, (hl)
+    0000007E CDr00r00         [24]  163 	call	_map_pixel_is_blocked
+    00000081 D1               [12]  164 	pop	de
+    00000082 B7               [ 4]  165 	or	a, a
+    00000083 28 03            [12]  166 	jr	Z, 00108$
+    00000085 AF               [ 4]  167 	xor	a, a
+    00000086 18 1C            [12]  168 	jr	00111$
+    00000088                        169 00108$:
+                                    170 ;src/entities/player.c:22: if (npc_blocks_box(left, top, right, bottom)) return 0u;
+    00000088 F8 04            [12]  171 	ldhl	sp,	#4
+    0000008A 2A               [ 8]  172 	ld	a, (hl+)
+    0000008B 4F               [ 4]  173 	ld	c, a
+    0000008C 46               [ 8]  174 	ld	b, (hl)
+    0000008D C5               [16]  175 	push	bc
+    0000008E D5               [16]  176 	push	de
+    0000008F F8 06            [12]  177 	ldhl	sp,	#6
+    00000091 2A               [ 8]  178 	ld	a, (hl+)
+    00000092 4F               [ 4]  179 	ld	c, a
+    00000093 46               [ 8]  180 	ld	b, (hl)
+    00000094 F8 04            [12]  181 	ldhl	sp,	#4
+    00000096 2A               [ 8]  182 	ld	a, (hl+)
+    00000097 5F               [ 4]  183 	ld	e, a
+    00000098 56               [ 8]  184 	ld	d, (hl)
+    00000099 CDr00r00         [24]  185 	call	_npc_blocks_box
+    0000009C B7               [ 4]  186 	or	a, a
+    0000009D 28 03            [12]  187 	jr	Z, 00110$
+    0000009F AF               [ 4]  188 	xor	a, a
+    000000A0 18 02            [12]  189 	jr	00111$
+    000000A2                        190 00110$:
+                                    191 ;src/entities/player.c:24: return 1u;
+    000000A2 3E 01            [ 8]  192 	ld	a, #0x01
+    000000A4                        193 00111$:
+                                    194 ;src/entities/player.c:25: }
+    000000A4 E8 08            [16]  195 	add	sp, #8
+    000000A6 C9               [16]  196 	ret
+                                    197 ;src/entities/player.c:27: void player_spawn(uint8_t meta_x, uint8_t meta_y, Direction dir) {
+                                    198 ;	---------------------------------
+                                    199 ; Function player_spawn
+                                    200 ; ---------------------------------
+    000000A7                        201 _player_spawn::
+                                    202 ;src/entities/player.c:28: player.x = (uint16_t)meta_x * META_SIZE;
+    000000A7 6F               [ 4]  203 	ld	l, a
+    000000A8 01r00r00         [12]  204 	ld	bc, #_player
+    000000AB 26 00            [ 8]  205 	ld	h, #0x00
+    000000AD 29               [ 8]  206 	add	hl, hl
+    000000AE 29               [ 8]  207 	add	hl, hl
+    000000AF 29               [ 8]  208 	add	hl, hl
+    000000B0 29               [ 8]  209 	add	hl, hl
+    000000B1 7D               [ 4]  210 	ld	a, l
+    000000B2 02               [ 8]  211 	ld	(bc), a
+    000000B3 03               [ 8]  212 	inc	bc
+    000000B4 7C               [ 4]  213 	ld	a, h
+    000000B5 02               [ 8]  214 	ld	(bc), a
+                                    215 ;src/entities/player.c:29: player.y = (uint16_t)meta_y * META_SIZE;
+    000000B6 6B               [ 4]  216 	ld	l, e
+    000000B7 26 00            [ 8]  217 	ld	h, #0x00
+    000000B9 29               [ 8]  218 	add	hl, hl
+    000000BA 29               [ 8]  219 	add	hl, hl
+    000000BB 29               [ 8]  220 	add	hl, hl
+    000000BC 29               [ 8]  221 	add	hl, hl
+    000000BD 4D               [ 4]  222 	ld	c, l
+    000000BE 44               [ 4]  223 	ld	b, h
+    000000BF 21r02r00         [12]  224 	ld	hl, #(_player + 2)
+    000000C2 79               [ 4]  225 	ld	a, c
+    000000C3 22               [ 8]  226 	ld	(hl+), a
+    000000C4 70               [ 8]  227 	ld	(hl), b
+                                    228 ;src/entities/player.c:30: player.dir = dir;
+    000000C5 11r04r00         [12]  229 	ld	de, #(_player + 4)
+    000000C8 F8 02            [12]  230 	ldhl	sp,	#2
+    000000CA 7E               [ 8]  231 	ld	a, (hl)
+    000000CB 12               [ 8]  232 	ld	(de), a
+                                    233 ;src/entities/player.c:31: player.anim_tick = 0u;
+    000000CC 21r05r00         [12]  234 	ld	hl, #_player + 5
+    000000CF 36 00            [12]  235 	ld	(hl), #0x00
+                                    236 ;src/entities/player.c:32: player.anim_frame = 0u;
+    000000D1 21r06r00         [12]  237 	ld	hl, #_player + 6
+    000000D4 36 00            [12]  238 	ld	(hl), #0x00
+                                    239 ;src/entities/player.c:33: }
+    000000D6 E1               [12]  240 	pop	hl
+    000000D7 33               [ 8]  241 	inc	sp
+    000000D8 E9               [ 4]  242 	jp	(hl)
+                                    243 ;src/entities/player.c:35: void player_update(uint8_t joy) {
+                                    244 ;	---------------------------------
+                                    245 ; Function player_update
+                                    246 ; ---------------------------------
+    000000D9                        247 _player_update::
+    000000D9 E8 FA            [16]  248 	add	sp, #-6
+                                    249 ;src/entities/player.c:36: int8_t dx = 0;
+    000000DB F8 00            [12]  250 	ldhl	sp,	#0
+    000000DD 36 00            [12]  251 	ld	(hl), #0x00
+                                    252 ;src/entities/player.c:37: int8_t dy = 0;
+    000000DF 23               [ 8]  253 	inc	hl
+    000000E0 36 00            [12]  254 	ld	(hl), #0x00
+                                    255 ;src/entities/player.c:39: if (joy & J_LEFT) {
+    000000E2 CB 4F            [ 8]  256 	bit	1, a
+    000000E4 28 0B            [12]  257 	jr	Z, 00110$
+                                    258 ;src/entities/player.c:40: dx = -1;
+    000000E6 F8 00            [12]  259 	ldhl	sp,	#0
+    000000E8 36 FF            [12]  260 	ld	(hl), #0xff
+                                    261 ;src/entities/player.c:41: player.dir = DIR_LEFT;
+    000000EA 21r04r00         [12]  262 	ld	hl, #(_player + 4)
+    000000ED 36 02            [12]  263 	ld	(hl), #0x02
+    000000EF 18 2B            [12]  264 	jr	00111$
+    000000F1                        265 00110$:
+                                    266 ;src/entities/player.c:42: } else if (joy & J_RIGHT) {
+    000000F1 CB 47            [ 8]  267 	bit	0, a
+    000000F3 28 0B            [12]  268 	jr	Z, 00107$
+                                    269 ;src/entities/player.c:43: dx = PLAYER_SPEED;
+    000000F5 F8 00            [12]  270 	ldhl	sp,	#0
+    000000F7 36 01            [12]  271 	ld	(hl), #0x01
+                                    272 ;src/entities/player.c:44: player.dir = DIR_RIGHT;
+    000000F9 21r04r00         [12]  273 	ld	hl, #(_player + 4)
+    000000FC 36 03            [12]  274 	ld	(hl), #0x03
+    000000FE 18 1C            [12]  275 	jr	00111$
+    00000100                        276 00107$:
+                                    277 ;src/entities/player.c:45: } else if (joy & J_UP) {
+    00000100 CB 57            [ 8]  278 	bit	2, a
+    00000102 28 0B            [12]  279 	jr	Z, 00104$
+                                    280 ;src/entities/player.c:46: dy = -1;
+    00000104 F8 01            [12]  281 	ldhl	sp,	#1
+    00000106 36 FF            [12]  282 	ld	(hl), #0xff
+                                    283 ;src/entities/player.c:47: player.dir = DIR_UP;
+    00000108 21r04r00         [12]  284 	ld	hl, #(_player + 4)
+    0000010B 36 01            [12]  285 	ld	(hl), #0x01
+    0000010D 18 0D            [12]  286 	jr	00111$
+    0000010F                        287 00104$:
+                                    288 ;src/entities/player.c:48: } else if (joy & J_DOWN) {
+    0000010F CB 5F            [ 8]  289 	bit	3, a
+    00000111 28 09            [12]  290 	jr	Z, 00111$
+                                    291 ;src/entities/player.c:49: dy = PLAYER_SPEED;
+    00000113 F8 01            [12]  292 	ldhl	sp,	#1
+    00000115 36 01            [12]  293 	ld	(hl), #0x01
+                                    294 ;src/entities/player.c:50: player.dir = DIR_DOWN;
+    00000117 21r04r00         [12]  295 	ld	hl, #(_player + 4)
+    0000011A 36 00            [12]  296 	ld	(hl), #0x00
+    0000011C                        297 00111$:
+                                    298 ;src/entities/player.c:53: if (dx || dy) {
+    0000011C F8 00            [12]  299 	ldhl	sp,	#0
+    0000011E 7E               [ 8]  300 	ld	a, (hl)
+    0000011F B7               [ 4]  301 	or	a, a
+    00000120 20 06            [12]  302 	jr	NZ, 00120$
+    00000122 23               [ 8]  303 	inc	hl
+    00000123 7E               [ 8]  304 	ld	a, (hl)
+    00000124 B7               [ 4]  305 	or	a, a
+    00000125 CArB7r01         [16]  306 	jp	Z, 00121$
+    00000128                        307 00120$:
+                                    308 ;src/entities/player.c:54: uint16_t next_x = player.x + dx;
+    00000128 21r00r00         [12]  309 	ld	hl, #_player
+    0000012B 2A               [ 8]  310 	ld	a, (hl+)
+    0000012C 4F               [ 4]  311 	ld	c, a
+    0000012D 46               [ 8]  312 	ld	b, (hl)
+    0000012E F8 00            [12]  313 	ldhl	sp,	#0
+    00000130 7E               [ 8]  314 	ld	a, (hl)
+    00000131 6F               [ 4]  315 	ld	l, a
+    00000132 07               [ 4]  316 	rlca
+    00000133 9F               [ 4]  317 	sbc	a, a
+    00000134 67               [ 4]  318 	ld	h, a
+    00000135 09               [ 8]  319 	add	hl, bc
+    00000136 4D               [ 4]  320 	ld	c, l
+    00000137 44               [ 4]  321 	ld	b, h
+    00000138 F8 02            [12]  322 	ldhl	sp,	#2
+    0000013A 79               [ 4]  323 	ld	a, c
+    0000013B 22               [ 8]  324 	ld	(hl+), a
+    0000013C 70               [ 8]  325 	ld	(hl), b
+                                    326 ;src/entities/player.c:55: uint16_t next_y = player.y + dy;
+    0000013D 21r02r00         [12]  327 	ld	hl, #(_player + 2)
+    00000140 2A               [ 8]  328 	ld	a, (hl+)
+    00000141 4F               [ 4]  329 	ld	c, a
+    00000142 46               [ 8]  330 	ld	b, (hl)
+    00000143 F8 01            [12]  331 	ldhl	sp,	#1
+    00000145 7E               [ 8]  332 	ld	a, (hl)
+    00000146 59               [ 4]  333 	ld	e, c
+    00000147 50               [ 4]  334 	ld	d, b
+    00000148 6F               [ 4]  335 	ld	l, a
+    00000149 07               [ 4]  336 	rlca
+    0000014A 9F               [ 4]  337 	sbc	a, a
+    0000014B 67               [ 4]  338 	ld	h, a
+    0000014C 19               [ 8]  339 	add	hl, de
+    0000014D 5D               [ 4]  340 	ld	e, l
+    0000014E 7C               [ 4]  341 	ld	a, h
+    0000014F F8 04            [12]  342 	ldhl	sp,	#4
+    00000151 73               [ 8]  343 	ld	(hl), e
+    00000152 23               [ 8]  344 	inc	hl
+    00000153 77               [ 8]  345 	ld	(hl), a
+                                    346 ;src/entities/player.c:57: if (dx && can_stand_at(next_x, player.y)) player.x = next_x;
+    00000154 F8 00            [12]  347 	ldhl	sp,	#0
+    00000156 7E               [ 8]  348 	ld	a, (hl)
+    00000157 B7               [ 4]  349 	or	a, a
+    00000158 28 15            [12]  350 	jr	Z, 00113$
+    0000015A 23               [ 8]  351 	inc	hl
+    0000015B 23               [ 8]  352 	inc	hl
+    0000015C 2A               [ 8]  353 	ld	a, (hl+)
+    0000015D 5F               [ 4]  354 	ld	e, a
+    0000015E 56               [ 8]  355 	ld	d, (hl)
+    0000015F CDr00r00         [24]  356 	call	_can_stand_at
+    00000162 B7               [ 4]  357 	or	a, a
+    00000163 28 0A            [12]  358 	jr	Z, 00113$
+    00000165 11r00r00         [12]  359 	ld	de, #_player
+    00000168 F8 02            [12]  360 	ldhl	sp,	#2
+    0000016A 2A               [ 8]  361 	ld	a, (hl+)
+    0000016B 12               [ 8]  362 	ld	(de), a
+    0000016C 13               [ 8]  363 	inc	de
+    0000016D 7E               [ 8]  364 	ld	a, (hl)
+    0000016E 12               [ 8]  365 	ld	(de), a
+    0000016F                        366 00113$:
+                                    367 ;src/entities/player.c:58: if (dy && can_stand_at(player.x, next_y)) player.y = next_y;
+    0000016F F8 01            [12]  368 	ldhl	sp,	#1
+    00000171 7E               [ 8]  369 	ld	a, (hl)
+    00000172 B7               [ 4]  370 	or	a, a
+    00000173 28 1E            [12]  371 	jr	Z, 00116$
+    00000175 21r00r00         [12]  372 	ld	hl, #_player
+    00000178 2A               [ 8]  373 	ld	a,	(hl+)
+    00000179 66               [ 8]  374 	ld	h, (hl)
+    0000017A 6F               [ 4]  375 	ld	l, a
+    0000017B E5               [16]  376 	push	hl
+    0000017C F8 06            [12]  377 	ldhl	sp,	#6
+    0000017E 4E               [ 8]  378 	ld	c, (hl)
+    0000017F F8 07            [12]  379 	ldhl	sp,	#7
+    00000181 46               [ 8]  380 	ld	b, (hl)
+    00000182 D1               [12]  381 	pop	de
+    00000183 CDr00r00         [24]  382 	call	_can_stand_at
+    00000186 B7               [ 4]  383 	or	a, a
+    00000187 28 0A            [12]  384 	jr	Z, 00116$
+    00000189 11r02r00         [12]  385 	ld	de, #(_player + 2)
+    0000018C F8 04            [12]  386 	ldhl	sp,	#4
+    0000018E 2A               [ 8]  387 	ld	a, (hl+)
+    0000018F 12               [ 8]  388 	ld	(de), a
+    00000190 13               [ 8]  389 	inc	de
+    00000191 7E               [ 8]  390 	ld	a, (hl)
+    00000192 12               [ 8]  391 	ld	(de), a
+    00000193                        392 00116$:
+                                    393 ;src/entities/player.c:60: ++player.anim_tick;
+    00000193 FAr05r00         [16]  394 	ld	a, (#(_player + 5) + 0)
+    00000196 3C               [ 4]  395 	inc	a
+    00000197 F8 05            [12]  396 	ldhl	sp,	#5
+    00000199 77               [ 8]  397 	ld	(hl), a
+    0000019A 11r05r00         [12]  398 	ld	de, #(_player + 5)
+    0000019D 12               [ 8]  399 	ld	(de), a
+                                    400 ;src/entities/player.c:61: if (player.anim_tick >= 12u) {
+    0000019E 7E               [ 8]  401 	ld	a, (hl)
+    0000019F D6 0C            [ 8]  402 	sub	a, #0x0c
+    000001A1 38 19            [12]  403 	jr	C, 00124$
+                                    404 ;src/entities/player.c:62: player.anim_tick = 0u;
+    000001A3 21r05r00         [12]  405 	ld	hl, #(_player + 5)
+    000001A6 36 00            [12]  406 	ld	(hl), #0x00
+                                    407 ;src/entities/player.c:63: player.anim_frame ^= 1u;
+    000001A8 FAr06r00         [16]  408 	ld	a, (#(_player + 6) + 0)
+    000001AB F8 05            [12]  409 	ldhl	sp,#5
+    000001AD 77               [ 8]  410 	ld	(hl), a
+    000001AE EE 01            [ 8]  411 	xor	a, #0x01
+    000001B0 77               [ 8]  412 	ld	(hl), a
+    000001B1 11r06r00         [12]  413 	ld	de, #(_player + 6)
+    000001B4 12               [ 8]  414 	ld	(de), a
+    000001B5 18 05            [12]  415 	jr	00124$
+    000001B7                        416 00121$:
+                                    417 ;src/entities/player.c:66: player.anim_frame = 0u;
+    000001B7 21r06r00         [12]  418 	ld	hl, #(_player + 6)
+    000001BA 36 00            [12]  419 	ld	(hl), #0x00
+    000001BC                        420 00124$:
+                                    421 ;src/entities/player.c:68: }
+    000001BC E8 06            [16]  422 	add	sp, #6
+    000001BE C9               [16]  423 	ret
+                                    424 ;src/entities/player.c:70: static void facing_tile(uint8_t *tx, uint8_t *ty) {
+                                    425 ;	---------------------------------
+                                    426 ; Function facing_tile
+                                    427 ; ---------------------------------
+    000001BF                        428 _facing_tile:
+    000001BF E8 FA            [16]  429 	add	sp, #-6
+    000001C1 F8 04            [12]  430 	ldhl	sp,	#4
+    000001C3 7B               [ 4]  431 	ld	a, e
+    000001C4 22               [ 8]  432 	ld	(hl+), a
+    000001C5 72               [ 8]  433 	ld	(hl), d
+    000001C6 F8 02            [12]  434 	ldhl	sp,	#2
+    000001C8 79               [ 4]  435 	ld	a, c
+    000001C9 22               [ 8]  436 	ld	(hl+), a
+    000001CA 70               [ 8]  437 	ld	(hl), b
+                                    438 ;src/entities/player.c:71: uint16_t fx = player.x + 8u;
+    000001CB 21r00r00         [12]  439 	ld	hl, #_player
+    000001CE 2A               [ 8]  440 	ld	a, (hl+)
+    000001CF 4F               [ 4]  441 	ld	c, a
+    000001D0 46               [ 8]  442 	ld	b, (hl)
+    000001D1 21 08 00         [12]  443 	ld	hl, #0x0008
+    000001D4 09               [ 8]  444 	add	hl, bc
+    000001D5 4D               [ 4]  445 	ld	c, l
+    000001D6 44               [ 4]  446 	ld	b, h
+                                    447 ;src/entities/player.c:72: uint16_t fy = player.y + 12u;
+    000001D7 21r02r00         [12]  448 	ld	hl, #_player + 2
+    000001DA 2A               [ 8]  449 	ld	a,	(hl+)
+    000001DB 66               [ 8]  450 	ld	h, (hl)
+    000001DC C6 0C            [ 8]  451 	add	a, #0x0c
+    000001DE 5F               [ 4]  452 	ld	e, a
+    000001DF 7C               [ 4]  453 	ld	a, h
+    000001E0 CE 00            [ 8]  454 	adc	a, #0x00
+    000001E2 F8 00            [12]  455 	ldhl	sp,	#0
+    000001E4 73               [ 8]  456 	ld	(hl), e
+    000001E5 23               [ 8]  457 	inc	hl
+    000001E6 77               [ 8]  458 	ld	(hl), a
+                                    459 ;src/entities/player.c:74: if (player.dir == DIR_LEFT) fx -= META_SIZE;
+    000001E7 FAr04r00         [16]  460 	ld	a, (#(_player + 4) + 0)
+    000001EA 59               [ 4]  461 	ld	e, c
+    000001EB 50               [ 4]  462 	ld	d, b
+    000001EC FE 02            [ 8]  463 	cp	a, #0x02
+    000001EE 20 0A            [12]  464 	jr	NZ, 00108$
+    000001F0 7B               [ 4]  465 	ld	a, e
+    000001F1 C6 F0            [ 8]  466 	add	a, #0xf0
+    000001F3 4F               [ 4]  467 	ld	c, a
+    000001F4 7A               [ 4]  468 	ld	a, d
+    000001F5 CE FF            [ 8]  469 	adc	a, #0xff
+    000001F7 47               [ 4]  470 	ld	b, a
+    000001F8 18 2A            [12]  471 	jr	00109$
+    000001FA                        472 00108$:
+                                    473 ;src/entities/player.c:75: else if (player.dir == DIR_RIGHT) fx += META_SIZE;
+    000001FA FE 03            [ 8]  474 	cp	a, #0x03
+    000001FC 20 08            [12]  475 	jr	NZ, 00105$
+    000001FE 21 10 00         [12]  476 	ld	hl, #0x0010
+    00000201 19               [ 8]  477 	add	hl, de
+    00000202 4D               [ 4]  478 	ld	c, l
+    00000203 44               [ 4]  479 	ld	b, h
+    00000204 18 1E            [12]  480 	jr	00109$
+    00000206                        481 00105$:
+                                    482 ;src/entities/player.c:76: else if (player.dir == DIR_UP) fy -= META_SIZE;
+    00000206 D1               [12]  483 	pop	de
+    00000207 D5               [16]  484 	push	de
+    00000208 3D               [ 4]  485 	dec	a
+    00000209 20 0E            [12]  486 	jr	NZ, 00102$
+    0000020B 7B               [ 4]  487 	ld	a, e
+    0000020C C6 F0            [ 8]  488 	add	a, #0xf0
+    0000020E 5F               [ 4]  489 	ld	e, a
+    0000020F 7A               [ 4]  490 	ld	a, d
+    00000210 CE FF            [ 8]  491 	adc	a, #0xff
+    00000212 F8 00            [12]  492 	ldhl	sp,	#0
+    00000214 73               [ 8]  493 	ld	(hl), e
+    00000215 23               [ 8]  494 	inc	hl
+    00000216 77               [ 8]  495 	ld	(hl), a
+    00000217 18 0B            [12]  496 	jr	00109$
+    00000219                        497 00102$:
+                                    498 ;src/entities/player.c:77: else fy += META_SIZE;
+    00000219 21 10 00         [12]  499 	ld	hl, #0x0010
+    0000021C 19               [ 8]  500 	add	hl, de
+    0000021D 5D               [ 4]  501 	ld	e, l
+    0000021E 7C               [ 4]  502 	ld	a, h
+    0000021F F8 00            [12]  503 	ldhl	sp,	#0
+    00000221 73               [ 8]  504 	ld	(hl), e
+    00000222 23               [ 8]  505 	inc	hl
+    00000223 77               [ 8]  506 	ld	(hl), a
+    00000224                        507 00109$:
+                                    508 ;src/entities/player.c:79: *tx = (uint8_t)(fx / META_SIZE);
+    00000224 CB 38            [ 8]  509 	srl	b
+    00000226 CB 19            [ 8]  510 	rr	c
+    00000228 CB 38            [ 8]  511 	srl	b
+    0000022A CB 19            [ 8]  512 	rr	c
+    0000022C CB 38            [ 8]  513 	srl	b
+    0000022E CB 19            [ 8]  514 	rr	c
+    00000230 CB 38            [ 8]  515 	srl	b
+    00000232 CB 19            [ 8]  516 	rr	c
+    00000234 F8 04            [12]  517 	ldhl	sp,	#4
+    00000236 2A               [ 8]  518 	ld	a, (hl+)
+    00000237 66               [ 8]  519 	ld	h, (hl)
+    00000238 6F               [ 4]  520 	ld	l, a
+    00000239 71               [ 8]  521 	ld	(hl), c
+                                    522 ;src/entities/player.c:80: *ty = (uint8_t)(fy / META_SIZE);
+    0000023A C1               [12]  523 	pop	bc
+    0000023B C5               [16]  524 	push	bc
+    0000023C CB 38            [ 8]  525 	srl	b
+    0000023E CB 19            [ 8]  526 	rr	c
+    00000240 CB 38            [ 8]  527 	srl	b
+    00000242 CB 19            [ 8]  528 	rr	c
+    00000244 CB 38            [ 8]  529 	srl	b
+    00000246 CB 19            [ 8]  530 	rr	c
+    00000248 CB 38            [ 8]  531 	srl	b
+    0000024A CB 19            [ 8]  532 	rr	c
+    0000024C F8 02            [12]  533 	ldhl	sp,	#2
+    0000024E 2A               [ 8]  534 	ld	a, (hl+)
+    0000024F 66               [ 8]  535 	ld	h, (hl)
+    00000250 6F               [ 4]  536 	ld	l, a
+    00000251 71               [ 8]  537 	ld	(hl), c
+                                    538 ;src/entities/player.c:81: }
+    00000252 E8 06            [16]  539 	add	sp, #6
+    00000254 C9               [16]  540 	ret
+                                    541 ;src/entities/player.c:83: uint8_t player_try_interact(void) {
+                                    542 ;	---------------------------------
+                                    543 ; Function player_try_interact
+                                    544 ; ---------------------------------
+    00000255                        545 _player_try_interact::
+    00000255 E8 F6            [16]  546 	add	sp, #-10
+                                    547 ;src/entities/player.c:88: facing_tile(&tx, &ty);
+    00000257 F8 05            [12]  548 	ldhl	sp,	#5
+    00000259 4D               [ 4]  549 	ld	c, l
+    0000025A 44               [ 4]  550 	ld	b, h
+    0000025B F8 04            [12]  551 	ldhl	sp,	#4
+    0000025D 5D               [ 4]  552 	ld	e, l
+    0000025E 54               [ 4]  553 	ld	d, h
+    0000025F CDrBFr01         [24]  554 	call	_facing_tile
+                                    555 ;src/entities/player.c:90: if (npc_try_dialogue(tx, ty)) return 1u;
+    00000262 F8 05            [12]  556 	ldhl	sp,	#5
+    00000264 3A               [ 8]  557 	ld	a, (hl-)
+    00000265 5F               [ 4]  558 	ld	e, a
+    00000266 7E               [ 8]  559 	ld	a, (hl)
+    00000267 CDr00r00         [24]  560 	call	_npc_try_dialogue
+    0000026A F8 09            [12]  561 	ldhl	sp,#9
+    0000026C 77               [ 8]  562 	ld	(hl), a
+    0000026D B7               [ 4]  563 	or	a, a
+    0000026E 28 05            [12]  564 	jr	Z, 00123$
+    00000270 3E 01            [ 8]  565 	ld	a, #0x01
+    00000272 C3r05r04         [16]  566 	jp	00117$
+                                    567 ;src/entities/player.c:92: for (i = 0u; i != current_map->sign_count; ++i) {
+    00000275                        568 00123$:
+    00000275 F8 09            [12]  569 	ldhl	sp,	#9
+    00000277 36 00            [12]  570 	ld	(hl), #0x00
+    00000279                        571 00112$:
+    00000279 FAr00r00         [16]  572 	ld	a, (#_current_map)
+    0000027C F8 02            [12]  573 	ldhl	sp,	#2
+    0000027E 77               [ 8]  574 	ld	(hl), a
+    0000027F FAr01r00         [16]  575 	ld	a, (#_current_map + 1)
+    00000282 F8 03            [12]  576 	ldhl	sp,	#3
+    00000284 32               [ 8]  577 	ld	(hl-), a
+    00000285 2A               [ 8]  578 	ld	a, (hl+)
+    00000286 5F               [ 4]  579 	ld	e, a
+    00000287 56               [ 8]  580 	ld	d, (hl)
+    00000288 21 11 00         [12]  581 	ld	hl, #0x0011
+    0000028B 19               [ 8]  582 	add	hl, de
+    0000028C 4D               [ 4]  583 	ld	c, l
+    0000028D 44               [ 4]  584 	ld	b, h
+    0000028E 0A               [ 8]  585 	ld	a, (bc)
+    0000028F 4F               [ 4]  586 	ld	c, a
+    00000290 F8 09            [12]  587 	ldhl	sp,	#9
+    00000292 7E               [ 8]  588 	ld	a, (hl)
+    00000293 91               [ 4]  589 	sub	a, c
+    00000294 CAr34r03         [16]  590 	jp	Z, 00127$
+                                    591 ;src/entities/player.c:93: if (current_map->signs[i].x == tx && current_map->signs[i].y == ty) {
+    00000297 F8 02            [12]  592 	ldhl	sp,#2
+    00000299 2A               [ 8]  593 	ld	a, (hl+)
+    0000029A 5F               [ 4]  594 	ld	e, a
+    0000029B 56               [ 8]  595 	ld	d, (hl)
+    0000029C 21 0F 00         [12]  596 	ld	hl, #0x000f
+    0000029F 19               [ 8]  597 	add	hl, de
+    000002A0 E5               [16]  598 	push	hl
+    000002A1 7D               [ 4]  599 	ld	a, l
+    000002A2 F8 09            [12]  600 	ldhl	sp,	#9
+    000002A4 77               [ 8]  601 	ld	(hl), a
+    000002A5 E1               [12]  602 	pop	hl
+    000002A6 7C               [ 4]  603 	ld	a, h
+    000002A7 F8 08            [12]  604 	ldhl	sp,	#8
+    000002A9 32               [ 8]  605 	ld	(hl-), a
+    000002AA 2A               [ 8]  606 	ld	a, (hl+)
+    000002AB 5F               [ 4]  607 	ld	e, a
+    000002AC 56               [ 8]  608 	ld	d, (hl)
+    000002AD 1A               [ 8]  609 	ld	a, (de)
+    000002AE F8 00            [12]  610 	ldhl	sp,	#0
+    000002B0 22               [ 8]  611 	ld	(hl+), a
+    000002B1 13               [ 8]  612 	inc	de
+    000002B2 1A               [ 8]  613 	ld	a, (de)
+    000002B3 77               [ 8]  614 	ld	(hl), a
+    000002B4 F8 09            [12]  615 	ldhl	sp,	#9
+    000002B6 4E               [ 8]  616 	ld	c, (hl)
+    000002B7 06 00            [ 8]  617 	ld	b, #0x00
+    000002B9 69               [ 4]  618 	ld	l, c
+    000002BA 60               [ 4]  619 	ld	h, b
+    000002BB 29               [ 8]  620 	add	hl, hl
+    000002BC 09               [ 8]  621 	add	hl, bc
+    000002BD E5               [16]  622 	push	hl
+    000002BE 7D               [ 4]  623 	ld	a, l
+    000002BF F8 04            [12]  624 	ldhl	sp,	#4
+    000002C1 77               [ 8]  625 	ld	(hl), a
+    000002C2 E1               [12]  626 	pop	hl
+    000002C3 7C               [ 4]  627 	ld	a, h
+    000002C4 F8 03            [12]  628 	ldhl	sp,	#3
+    000002C6 32               [ 8]  629 	ld	(hl-), a
+    000002C7 2A               [ 8]  630 	ld	a, (hl+)
+    000002C8 5F               [ 4]  631 	ld	e, a
+    000002C9 56               [ 8]  632 	ld	d, (hl)
+    000002CA E1               [12]  633 	pop	hl
+    000002CB E5               [16]  634 	push	hl
+    000002CC 19               [ 8]  635 	add	hl, de
+    000002CD E5               [16]  636 	push	hl
+    000002CE 7D               [ 4]  637 	ld	a, l
+    000002CF F8 09            [12]  638 	ldhl	sp,	#9
+    000002D1 77               [ 8]  639 	ld	(hl), a
+    000002D2 E1               [12]  640 	pop	hl
+    000002D3 7C               [ 4]  641 	ld	a, h
+    000002D4 F8 08            [12]  642 	ldhl	sp,	#8
+    000002D6 32               [ 8]  643 	ld	(hl-), a
+    000002D7 2A               [ 8]  644 	ld	a, (hl+)
+    000002D8 5F               [ 4]  645 	ld	e, a
+    000002D9 56               [ 8]  646 	ld	d, (hl)
+    000002DA 1A               [ 8]  647 	ld	a, (de)
+    000002DB 4F               [ 4]  648 	ld	c, a
+    000002DC F8 04            [12]  649 	ldhl	sp,	#4
+    000002DE 7E               [ 8]  650 	ld	a, (hl)
+    000002DF 91               [ 4]  651 	sub	a, c
+    000002E0 20 4C            [12]  652 	jr	NZ, 00113$
+    000002E2 F8 02            [12]  653 	ldhl	sp,#2
+    000002E4 2A               [ 8]  654 	ld	a, (hl+)
+    000002E5 5F               [ 4]  655 	ld	e, a
+    000002E6 56               [ 8]  656 	ld	d, (hl)
+    000002E7 E1               [12]  657 	pop	hl
+    000002E8 E5               [16]  658 	push	hl
+    000002E9 19               [ 8]  659 	add	hl, de
+    000002EA E5               [16]  660 	push	hl
+    000002EB 7D               [ 4]  661 	ld	a, l
+    000002EC F8 09            [12]  662 	ldhl	sp,	#9
+    000002EE 77               [ 8]  663 	ld	(hl), a
+    000002EF E1               [12]  664 	pop	hl
+    000002F0 7C               [ 4]  665 	ld	a, h
+    000002F1 F8 08            [12]  666 	ldhl	sp,	#8
+    000002F3 32               [ 8]  667 	ld	(hl-), a
+    000002F4 2A               [ 8]  668 	ld	a, (hl+)
+    000002F5 5F               [ 4]  669 	ld	e, a
+    000002F6 56               [ 8]  670 	ld	d, (hl)
+    000002F7 6B               [ 4]  671 	ld	l, e
+    000002F8 62               [ 4]  672 	ld	h, d
+    000002F9 23               [ 8]  673 	inc	hl
+    000002FA E5               [16]  674 	push	hl
+    000002FB 7D               [ 4]  675 	ld	a, l
+    000002FC F8 04            [12]  676 	ldhl	sp,	#4
+    000002FE 77               [ 8]  677 	ld	(hl), a
+    000002FF E1               [12]  678 	pop	hl
+    00000300 7C               [ 4]  679 	ld	a, h
+    00000301 F8 03            [12]  680 	ldhl	sp,	#3
+    00000303 32               [ 8]  681 	ld	(hl-), a
+    00000304 2A               [ 8]  682 	ld	a, (hl+)
+    00000305 5F               [ 4]  683 	ld	e, a
+    00000306 2A               [ 8]  684 	ld	a, (hl+)
+    00000307 23               [ 8]  685 	inc	hl
+    00000308 57               [ 4]  686 	ld	d, a
+    00000309 1A               [ 8]  687 	ld	a, (de)
+    0000030A 4F               [ 4]  688 	ld	c, a
+    0000030B 7E               [ 8]  689 	ld	a, (hl)
+    0000030C 91               [ 4]  690 	sub	a, c
+    0000030D 20 1F            [12]  691 	jr	NZ, 00113$
+                                    692 ;src/entities/player.c:94: dialogue_start(current_map->signs[i].dialog_id);
+    0000030F F8 07            [12]  693 	ldhl	sp,#7
+    00000311 2A               [ 8]  694 	ld	a, (hl+)
+    00000312 5F               [ 4]  695 	ld	e, a
+    00000313 56               [ 8]  696 	ld	d, (hl)
+    00000314 21 02 00         [12]  697 	ld	hl, #0x0002
+    00000317 19               [ 8]  698 	add	hl, de
+    00000318 E5               [16]  699 	push	hl
+    00000319 7D               [ 4]  700 	ld	a, l
+    0000031A F8 04            [12]  701 	ldhl	sp,	#4
+    0000031C 77               [ 8]  702 	ld	(hl), a
+    0000031D E1               [12]  703 	pop	hl
+    0000031E 7C               [ 4]  704 	ld	a, h
+    0000031F F8 03            [12]  705 	ldhl	sp,	#3
+    00000321 32               [ 8]  706 	ld	(hl-), a
+    00000322 2A               [ 8]  707 	ld	a, (hl+)
+    00000323 5F               [ 4]  708 	ld	e, a
+    00000324 56               [ 8]  709 	ld	d, (hl)
+    00000325 1A               [ 8]  710 	ld	a, (de)
+    00000326 CDr00r00         [24]  711 	call	_dialogue_start
+                                    712 ;src/entities/player.c:95: return 1u;
+    00000329 3E 01            [ 8]  713 	ld	a, #0x01
+    0000032B C3r05r04         [16]  714 	jp	00117$
+    0000032E                        715 00113$:
+                                    716 ;src/entities/player.c:92: for (i = 0u; i != current_map->sign_count; ++i) {
+    0000032E F8 09            [12]  717 	ldhl	sp,	#9
+    00000330 34               [12]  718 	inc	(hl)
+    00000331 C3r79r02         [16]  719 	jp	00112$
+                                    720 ;src/entities/player.c:99: for (i = 0u; i != current_map->door_count; ++i) {
+    00000334                        721 00127$:
+    00000334 F8 09            [12]  722 	ldhl	sp,	#9
+    00000336 36 00            [12]  723 	ld	(hl), #0x00
+    00000338                        724 00115$:
+    00000338 F8 02            [12]  725 	ldhl	sp,#2
+    0000033A 2A               [ 8]  726 	ld	a, (hl+)
+    0000033B 5F               [ 4]  727 	ld	e, a
+    0000033C 56               [ 8]  728 	ld	d, (hl)
+    0000033D 21 0E 00         [12]  729 	ld	hl, #0x000e
+    00000340 19               [ 8]  730 	add	hl, de
+    00000341 4D               [ 4]  731 	ld	c, l
+    00000342 44               [ 4]  732 	ld	b, h
+    00000343 0A               [ 8]  733 	ld	a, (bc)
+    00000344 4F               [ 4]  734 	ld	c, a
+    00000345 F8 09            [12]  735 	ldhl	sp,	#9
+    00000347 7E               [ 8]  736 	ld	a, (hl)
+    00000348 91               [ 4]  737 	sub	a, c
+    00000349 CAr04r04         [16]  738 	jp	Z, 00110$
+                                    739 ;src/entities/player.c:100: if (current_map->doors[i].x == tx && current_map->doors[i].y == ty) {
+    0000034C F8 02            [12]  740 	ldhl	sp,#2
+    0000034E 2A               [ 8]  741 	ld	a, (hl+)
+    0000034F 5F               [ 4]  742 	ld	e, a
+    00000350 56               [ 8]  743 	ld	d, (hl)
+    00000351 21 0C 00         [12]  744 	ld	hl, #0x000c
+    00000354 19               [ 8]  745 	add	hl, de
+    00000355 4D               [ 4]  746 	ld	c, l
+    00000356 44               [ 4]  747 	ld	b, h
+    00000357 59               [ 4]  748 	ld	e, c
+    00000358 50               [ 4]  749 	ld	d, b
+    00000359 1A               [ 8]  750 	ld	a, (de)
+    0000035A F8 07            [12]  751 	ldhl	sp,	#7
+    0000035C 22               [ 8]  752 	ld	(hl+), a
+    0000035D 13               [ 8]  753 	inc	de
+    0000035E 1A               [ 8]  754 	ld	a, (de)
+    0000035F 22               [ 8]  755 	ld	(hl+), a
+    00000360 4E               [ 8]  756 	ld	c, (hl)
+    00000361 06 00            [ 8]  757 	ld	b, #0x00
+    00000363 69               [ 4]  758 	ld	l, c
+    00000364 60               [ 4]  759 	ld	h, b
+    00000365 29               [ 8]  760 	add	hl, hl
+    00000366 09               [ 8]  761 	add	hl, bc
+    00000367 29               [ 8]  762 	add	hl, hl
+    00000368 4D               [ 4]  763 	ld	c, l
+    00000369 44               [ 4]  764 	ld	b, h
+    0000036A F8 07            [12]  765 	ldhl	sp,	#7
+    0000036C 2A               [ 8]  766 	ld	a,	(hl+)
+    0000036D 66               [ 8]  767 	ld	h, (hl)
+    0000036E 6F               [ 4]  768 	ld	l, a
+    0000036F 09               [ 8]  769 	add	hl, bc
+    00000370 5D               [ 4]  770 	ld	e, l
+    00000371 54               [ 4]  771 	ld	d, h
+    00000372 1A               [ 8]  772 	ld	a, (de)
+    00000373 5F               [ 4]  773 	ld	e, a
+    00000374 F8 04            [12]  774 	ldhl	sp,	#4
+    00000376 7E               [ 8]  775 	ld	a, (hl)
+    00000377 93               [ 4]  776 	sub	a, e
+    00000378 C2rFEr03         [16]  777 	jp	NZ, 00116$
+    0000037B F8 07            [12]  778 	ldhl	sp,	#7
+    0000037D 2A               [ 8]  779 	ld	a,	(hl+)
+    0000037E 66               [ 8]  780 	ld	h, (hl)
+    0000037F 6F               [ 4]  781 	ld	l, a
+    00000380 09               [ 8]  782 	add	hl, bc
+    00000381 4D               [ 4]  783 	ld	c,l
+    00000382 44               [ 4]  784 	ld	b,h
+    00000383 23               [ 8]  785 	inc	hl
+    00000384 5E               [ 8]  786 	ld	e, (hl)
+    00000385 F8 05            [12]  787 	ldhl	sp,	#5
+    00000387 7E               [ 8]  788 	ld	a, (hl)
+    00000388 93               [ 4]  789 	sub	a, e
+    00000389 20 73            [12]  790 	jr	NZ, 00116$
+                                    791 ;src/entities/player.c:101: const DoorDef *door = &current_map->doors[i];
+    0000038B F8 02            [12]  792 	ldhl	sp,	#2
+    0000038D 79               [ 4]  793 	ld	a, c
+    0000038E 22               [ 8]  794 	ld	(hl+), a
+                                    795 ;src/entities/player.c:102: map_system_load(door->dest_map);
+    0000038F 78               [ 4]  796 	ld	a, b
+    00000390 32               [ 8]  797 	ld	(hl-), a
+    00000391 2A               [ 8]  798 	ld	a, (hl+)
+    00000392 5F               [ 4]  799 	ld	e, a
+    00000393 56               [ 8]  800 	ld	d, (hl)
+    00000394 21 02 00         [12]  801 	ld	hl, #0x0002
+    00000397 19               [ 8]  802 	add	hl, de
+    00000398 E5               [16]  803 	push	hl
+    00000399 7D               [ 4]  804 	ld	a, l
+    0000039A F8 0A            [12]  805 	ldhl	sp,	#10
+    0000039C 77               [ 8]  806 	ld	(hl), a
+    0000039D E1               [12]  807 	pop	hl
+    0000039E 7C               [ 4]  808 	ld	a, h
+    0000039F F8 09            [12]  809 	ldhl	sp,	#9
+    000003A1 32               [ 8]  810 	ld	(hl-), a
+    000003A2 2A               [ 8]  811 	ld	a, (hl+)
+    000003A3 5F               [ 4]  812 	ld	e, a
+    000003A4 56               [ 8]  813 	ld	d, (hl)
+    000003A5 1A               [ 8]  814 	ld	a, (de)
+    000003A6 77               [ 8]  815 	ld	(hl), a
+    000003A7 CDr00r00         [24]  816 	call	_map_system_load
+                                    817 ;src/entities/player.c:103: npc_load_for_current_map();
+    000003AA CDr00r00         [24]  818 	call	_npc_load_for_current_map
+                                    819 ;src/entities/player.c:104: player_spawn(door->dest_x, door->dest_y, (Direction)door->dest_dir);
+    000003AD F8 02            [12]  820 	ldhl	sp,#2
+    000003AF 2A               [ 8]  821 	ld	a, (hl+)
+    000003B0 5F               [ 4]  822 	ld	e, a
+    000003B1 56               [ 8]  823 	ld	d, (hl)
+    000003B2 21 05 00         [12]  824 	ld	hl, #0x0005
+    000003B5 19               [ 8]  825 	add	hl, de
+    000003B6 4D               [ 4]  826 	ld	c, l
+    000003B7 44               [ 4]  827 	ld	b, h
+    000003B8 0A               [ 8]  828 	ld	a, (bc)
+    000003B9 F8 06            [12]  829 	ldhl	sp,	#6
+    000003BB 77               [ 8]  830 	ld	(hl), a
+    000003BC F8 02            [12]  831 	ldhl	sp,#2
+    000003BE 2A               [ 8]  832 	ld	a, (hl+)
+    000003BF 5F               [ 4]  833 	ld	e, a
+    000003C0 56               [ 8]  834 	ld	d, (hl)
+    000003C1 21 04 00         [12]  835 	ld	hl, #0x0004
+    000003C4 19               [ 8]  836 	add	hl, de
+    000003C5 E5               [16]  837 	push	hl
+    000003C6 7D               [ 4]  838 	ld	a, l
+    000003C7 F8 0A            [12]  839 	ldhl	sp,	#10
+    000003C9 77               [ 8]  840 	ld	(hl), a
+    000003CA E1               [12]  841 	pop	hl
+    000003CB 7C               [ 4]  842 	ld	a, h
+    000003CC F8 09            [12]  843 	ldhl	sp,	#9
+    000003CE 32               [ 8]  844 	ld	(hl-), a
+    000003CF 2A               [ 8]  845 	ld	a, (hl+)
+    000003D0 5F               [ 4]  846 	ld	e, a
+    000003D1 3A               [ 8]  847 	ld	a, (hl-)
+    000003D2 2B               [ 8]  848 	dec	hl
+    000003D3 57               [ 4]  849 	ld	d, a
+    000003D4 1A               [ 8]  850 	ld	a, (de)
+    000003D5 77               [ 8]  851 	ld	(hl), a
+    000003D6 F8 02            [12]  852 	ldhl	sp,#2
+    000003D8 2A               [ 8]  853 	ld	a, (hl+)
+    000003D9 5F               [ 4]  854 	ld	e, a
+    000003DA 56               [ 8]  855 	ld	d, (hl)
+    000003DB 21 03 00         [12]  856 	ld	hl, #0x0003
+    000003DE 19               [ 8]  857 	add	hl, de
+    000003DF E5               [16]  858 	push	hl
+    000003E0 7D               [ 4]  859 	ld	a, l
+    000003E1 F8 0A            [12]  860 	ldhl	sp,	#10
+    000003E3 77               [ 8]  861 	ld	(hl), a
+    000003E4 E1               [12]  862 	pop	hl
+    000003E5 7C               [ 4]  863 	ld	a, h
+    000003E6 F8 09            [12]  864 	ldhl	sp,	#9
+    000003E8 32               [ 8]  865 	ld	(hl-), a
+    000003E9 2A               [ 8]  866 	ld	a, (hl+)
+    000003EA 5F               [ 4]  867 	ld	e, a
+    000003EB 56               [ 8]  868 	ld	d, (hl)
+    000003EC 1A               [ 8]  869 	ld	a, (de)
+    000003ED 77               [ 8]  870 	ld	(hl), a
+    000003EE F8 06            [12]  871 	ldhl	sp,	#6
+    000003F0 2A               [ 8]  872 	ld	a, (hl+)
+    000003F1 F5               [16]  873 	push	af
+    000003F2 33               [ 8]  874 	inc	sp
+    000003F3 2A               [ 8]  875 	ld	a, (hl+)
+    000003F4 23               [ 8]  876 	inc	hl
+    000003F5 5F               [ 4]  877 	ld	e, a
+    000003F6 7E               [ 8]  878 	ld	a, (hl)
+    000003F7 CDrA7r00         [24]  879 	call	_player_spawn
+                                    880 ;src/entities/player.c:105: return 1u;
+    000003FA 3E 01            [ 8]  881 	ld	a, #0x01
+    000003FC 18 07            [12]  882 	jr	00117$
+    000003FE                        883 00116$:
+                                    884 ;src/entities/player.c:99: for (i = 0u; i != current_map->door_count; ++i) {
+    000003FE F8 09            [12]  885 	ldhl	sp,	#9
+    00000400 34               [12]  886 	inc	(hl)
+    00000401 C3r38r03         [16]  887 	jp	00115$
+    00000404                        888 00110$:
+                                    889 ;src/entities/player.c:109: return 0u;
+    00000404 AF               [ 4]  890 	xor	a, a
+    00000405                        891 00117$:
+                                    892 ;src/entities/player.c:110: }
+    00000405 E8 0A            [16]  893 	add	sp, #10
+    00000407 C9               [16]  894 	ret
+                                    895 ;src/entities/player.c:112: uint8_t player_sprite_frame(void) {
+                                    896 ;	---------------------------------
+                                    897 ; Function player_sprite_frame
+                                    898 ; ---------------------------------
+    00000408                        899 _player_sprite_frame::
+                                    900 ;src/entities/player.c:113: if (player.dir == DIR_UP) return player.anim_frame ? SPR_PLAYER_UP_1 : SPR_PLAYER_UP_0;
+    00000408 21r04r00         [12]  901 	ld	hl, #_player + 4
+    0000040B 4E               [ 8]  902 	ld	c, (hl)
+    0000040C 21r06r00         [12]  903 	ld	hl, #_player + 6
+    0000040F 46               [ 8]  904 	ld	b, (hl)
+    00000410 79               [ 4]  905 	ld	a, c
+    00000411 3D               [ 4]  906 	dec	a
+    00000412 20 0A            [12]  907 	jr	NZ, 00102$
+    00000414 78               [ 4]  908 	ld	a, b
+    00000415 B7               [ 4]  909 	or	a, a
+    00000416 28 03            [12]  910 	jr	Z, 00109$
+    00000418 3E 03            [ 8]  911 	ld	a, #0x03
+    0000041A C9               [16]  912 	ret
+    0000041B                        913 00109$:
+    0000041B 3E 02            [ 8]  914 	ld	a, #0x02
+    0000041D C9               [16]  915 	ret
+    0000041E                        916 00102$:
+                                    917 ;src/entities/player.c:114: if (player.dir == DIR_RIGHT) return player.anim_frame ? SPR_PLAYER_RIGHT_1 : SPR_PLAYER_RIGHT_0;
+    0000041E 79               [ 4]  918 	ld	a, c
+    0000041F D6 03            [ 8]  919 	sub	a, #0x03
+    00000421 20 09            [12]  920 	jr	NZ, 00104$
+    00000423 B0               [ 4]  921 	or	a, b
+    00000424 28 03            [12]  922 	jr	Z, 00111$
+    00000426 3E 05            [ 8]  923 	ld	a, #0x05
+    00000428 C9               [16]  924 	ret
+    00000429                        925 00111$:
+    00000429 3E 04            [ 8]  926 	ld	a, #0x04
+    0000042B C9               [16]  927 	ret
+    0000042C                        928 00104$:
+                                    929 ;src/entities/player.c:115: if (player.dir == DIR_LEFT) return player.anim_frame ? SPR_PLAYER_LEFT_1 : SPR_PLAYER_LEFT_0;
+    0000042C 79               [ 4]  930 	ld	a, c
+    0000042D D6 02            [ 8]  931 	sub	a, #0x02
+    0000042F 20 09            [12]  932 	jr	NZ, 00106$
+    00000431 B0               [ 4]  933 	or	a, b
+    00000432 28 03            [12]  934 	jr	Z, 00113$
+    00000434 3E 07            [ 8]  935 	ld	a, #0x07
+    00000436 C9               [16]  936 	ret
+    00000437                        937 00113$:
+    00000437 3E 06            [ 8]  938 	ld	a, #0x06
+    00000439 C9               [16]  939 	ret
+    0000043A                        940 00106$:
+                                    941 ;src/entities/player.c:116: return player.anim_frame ? SPR_PLAYER_DOWN_1 : SPR_PLAYER_DOWN_0;
+    0000043A 78               [ 4]  942 	ld	a, b
+    0000043B B7               [ 4]  943 	or	a, a
+    0000043C 3E 01            [ 8]  944 	ld	a, #0x01
+    0000043E C0               [20]  945 	ret	NZ
+    0000043F AF               [ 4]  946 	xor	a, a
+                                    947 ;src/entities/player.c:117: }
+    00000440 C9               [16]  948 	ret
+                                    949 	.area _CODE
+                                    950 	.area _INITIALIZER
+                                    951 	.area _CABS (ABS)

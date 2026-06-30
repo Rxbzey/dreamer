@@ -1,0 +1,58 @@
+ASxxxx Assembler V02.00 + NoICE + SDCC mods  (GameBoy)                  Page 1
+Hexadecimal [32-Bits]
+
+Symbol Table
+
+    .__.$$$.                                                    =   00002710 L
+    .__.ABS.                                                    =   00000000 G
+    .__.CPU.                                                    =   00000000 L
+    .__.H$L.                                                    =   00000000 L
+    _assets_load_temp                                               ******** GX
+  2 _camera_meta_x                                                  00000001 R
+  2 _camera_meta_y                                                  00000002 R
+  2 _camera_x                                                       00000003 R
+  2 _camera_y                                                       00000005 R
+  0 _clamp_camera_axis                                              00000000 R
+    _current_map                                                    ******** GX
+    _dialogue_clear_redraw_flag                                     ******** GX
+    _dialogue_is_active                                             ******** GX
+    _dialogue_needs_redraw                                          ******** GX
+    _dialogue_update                                                ******** GX
+    _display_off                                                    ******** GX
+    _joypad                                                         ******** GX
+  0 _load_map_at                                                    00000133 R
+  0 _main                                                           00000161 GR
+    _map_system_load                                                ******** GX
+    _maps_get                                                       ******** GX
+    _npc_draw                                                       ******** GX
+    _npc_load_for_current_map                                       ******** GX
+    _npc_update                                                     ******** GX
+    _player                                                         ******** GX
+    _player_spawn                                                   ******** GX
+    _player_sprite_frame                                            ******** GX
+    _player_try_interact                                            ******** GX
+    _player_update                                                  ******** GX
+  2 _previous_joy                                                   00000000 R
+    _renderer_draw_map                                              ******** GX
+    _renderer_draw_player                                           ******** GX
+    _renderer_init                                                  ******** GX
+    _renderer_set_camera                                            ******** GX
+  0 _update_camera                                                  000000C5 R
+    _wait_vbl_done                                                  ******** GX
+
+ASxxxx Assembler V02.00 + NoICE + SDCC mods  (GameBoy)                  Page 2
+Hexadecimal [32-Bits]
+
+Area Table
+
+   0 _CODE                                      size      263   flags    0
+   1 _HRAM                                      size        0   flags    0
+   2 _DATA                                      size        7   flags    0
+   3 _INITIALIZED                               size        0   flags    0
+   4 _DABS                                      size        0   flags    8
+   5 _HOME                                      size        0   flags    0
+   6 _GSINIT                                    size        0   flags    0
+   7 _GSFINAL                                   size        0   flags    0
+   8 _INITIALIZER                               size        0   flags    0
+   9 _CABS                                      size        0   flags    8
+
